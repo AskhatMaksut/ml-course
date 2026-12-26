@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Курс машинного обучения</title>
+<meta name="claude:search" content="Бесплатный курс машинного обучения на русском языке от нуля до профи: 64 подробных урока в пяти уровнях, полный урок на одной странице и раздел для профессионалов. Python, NumPy, pandas, SQL, линейная алгебра, математический анализ, вероятность и статистика, модели, нейросети, языковые модели, MLOps, собеседования. Простые объяснения, интерактивные схемы, запуск Python в браузере, задания с проверкой, миссии с реальными задачами, мини-игры и битва с машинами, тесты, словарь и прогресс. Справочник функций NumPy, pandas, scikit-learn, PyTorch и SQL с результатами. Тёмный дизайн: кадр с хромированным роботом, музыка. Machine learning course, самоучитель. Шпаргалки и энциклопедия на 260 понятий, обе скачиваются в PDF.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08090b;--ink:#eef1f4;--mute:#a7aeb6;--line:#2c3138;--mint:#4d0f0b;--accent:#ff3b2e;--on:#120202;--night:#12151a;--steel:#7fcdf5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Russo One","Golos Text",system-ui,sans-serif;line-height:1.08;margin:0;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,52px)}h2{font-size:clamp(26px,3.1vw,38px)}h3{font-size:20px}
+p{margin:0;max-width:66ch}a{color:inherit}
+.band{padding:clamp(44px,6vw,84px) max(16px,calc((100vw - 1240px)/2),4vw)}
+.head{display:grid;gap:14px;margin-bottom:clamp(24px,3vw,40px)}
+.mint{background:var(--mint)}.night{background:var(--night);color:#fff}
+nav{display:flex;gap:24px;align-items:center;padding:0 max(16px,4vw);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+nav a{flex:none;text-decoration:none;padding:12px 0;font-size:15px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+nav a:first-child{font:400 18px "Russo One",sans-serif;margin-right:auto}
+button,select{font:500 16px "Golos Text",system-ui,sans-serif;min-height:44px;border-radius:0;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}button:hover{text-decoration:underline;text-underline-offset:4px}
+select{width:100%;padding:0 10px}
+:focus-visible{outline:3px solid #7fcdf5;outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+label.f{display:block;font-size:15px}label.f b{float:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.num{font:400 clamp(28px,3vw,40px)/1.05 "Russo One",sans-serif;font-variant-numeric:tabular-nums;display:block}
+small{font-size:14px;color:var(--mute)}
+canvas,svg{display:block;width:100%}svg text{fill:var(--ink);font:14px "Golos Text",sans-serif}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"t c" "k c";grid-template-rows:auto 1fr}
+.hero .t{grid-area:t;padding:clamp(28px,4vw,56px) 4vw 0 max(16px,4vw);display:grid;gap:16px}
+.hero .k{grid-area:k;padding:24px 4vw 36px max(16px,4vw);display:grid;gap:18px;align-content:start}
+.hero .c{grid-area:c;position:relative;min-height:560px;border-left:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;height:100%;cursor:crosshair;touch-action:manipulation}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.seg{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:15px}
+.seg label,.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+.dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--ink);display:inline-block}.dot.a{background:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.side{display:grid;gap:18px}
+#inside{height:clamp(300px,38vw,440px)}
+.night p{color:#c9d0d7}
+#algos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+#algos article{display:grid;gap:12px;align-content:start}
+#algos canvas{aspect-ratio:1.25;border:1.5px solid var(--ink)}
+.bar{display:grid;grid-template-columns:92px 1fr 48px;gap:10px;align-items:center;font-size:15px}
+.bar i{height:12px;background:var(--line);display:block}.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--accent)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.cm{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.cm div{padding:14px 16px;background:var(--bg);font-size:15px;line-height:1.35}.cm .ok{background:var(--accent);color:var(--on)}
+.check{align-items:flex-start;padding:8px 0}#quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,5vw,72px)}
+#quiz fieldset{border:0;margin:0;padding:0}#quiz legend{font:400 19px/1.3 "Russo One",sans-serif;padding:0;margin-bottom:6px}
+#quiz .why{min-height:3em;font-size:15px}#quiz .right span{font-weight:600;background:var(--mint);padding:1px 6px}#quiz .wrong span{text-decoration:line-through}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:0;text-decoration:none;font-weight:500}.btn.main{background:var(--accent);color:var(--on);border-color:var(--accent)}.btn:hover{text-decoration:underline;text-underline-offset:4px}
+.mod{display:grid;gap:14px;padding:32px 0 40px;border-top:3px solid var(--ink)}
+.mod ol{list-style:none;margin:0;padding:0}.mod a{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;text-decoration:none;border-bottom:1px solid var(--line)}.mod a>b{font:400 20px/1.3 "Russo One",sans-serif}.mod a span b{font-size:18px;font-weight:600;display:block}.mod a:hover span b{text-decoration:underline;text-underline-offset:4px}.mod em{font-style:normal;font-size:14px;align-self:center;background:var(--mint);padding:2px 10px;border-radius:0}.mod em:empty{display:none}
+#how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 32px}#how h3{margin-bottom:6px}
+#lh{display:grid;gap:12px;padding-block:clamp(32px,4vw,56px)}#lh p{font-size:18px}
+.text{max-width:720px;margin-inline:auto;font-size:17px}.text>*+*{margin-top:16px}.text h3,.text h2{margin-top:36px}.text ul,.text ol{padding-left:22px;margin-bottom:0}.text li+li{margin-top:8px}
+code{font:.92em ui-monospace,Consolas,monospace;background:#1c2127;padding:1px 5px;border-radius:0}
+.simple{background:var(--night);color:#fff;padding:20px 24px;border-radius:0}.simple b{display:block;font:400 19px/1.3 "Russo One",sans-serif;margin-bottom:6px;color:#ff6a5e}
+.sq{max-width:480px;margin-inline:auto}.text pre{border-radius:0}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mod h3{font-size:clamp(23px,1.6vw,34px)}.mod h3 small{display:block;font:400 14px "Golos Text",sans-serif;letter-spacing:0;margin-top:6px}
+pre.out img{display:block;max-width:100%;background:#fff;margin-top:10px;border-radius:0}pre.out .msg{white-space:normal;font:500 16px/1.5 "Golos Text",sans-serif}pre.out .tx{overflow-x:auto;white-space:pre}pre.out .tx:not(:empty)+.msg:not(:empty){margin-top:12px}
+pre{margin:0;background:#0c0e12;color:#e6ebf0;padding:16px 20px;border:1.5px solid #343b44;border-radius:0;font:14px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto}
+.sum{background:var(--mint);padding:20px 24px;border-radius:0;margin-top:36px}.sum h3{margin:0 0 10px}
+.lev{background:var(--mint);padding:22px 24px;margin:40px 0 0}.lev:first-child{margin-top:0}.lev .num{margin-bottom:6px}.lev+.mod{border-top:0}
+.text h2{font-size:clamp(24px,2.6vw,30px);margin-top:52px}
+.formula{font:500 19px/1.6 "Golos Text",sans-serif;background:var(--mint);padding:14px 20px;overflow-x:auto}
+.wide{max-width:900px;margin-inline:auto}.wide+.wide{margin-top:56px}.wide>*+*{margin-top:14px}
+textarea{display:block;width:100%;background:#0c0e12;color:#e6ebf0;border:1.5px solid #343b44;border-radius:0;padding:16px;font:15px/1.6 ui-monospace,Consolas,monospace;resize:vertical;white-space:pre;overflow-x:auto;tab-size:4}
+input[type=search]{display:block;width:100%;min-height:44px;font:16px "Golos Text",sans-serif;padding:0 14px;border:1.5px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);margin-top:6px}
+pre.out{background:none;color:var(--ink);border:1.5px solid var(--line);border-radius:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px}pre.out.good{background:var(--mint);border-color:var(--mint)}
+.nav2{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}.nav2>*{margin:0}
+@media(max-width:860px){#how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){textarea{font-size:16px}.mod a{grid-template-columns:28px minmax(0,1fr)}.mod em{grid-column:2;justify-self:start}}
+footer{padding:32px max(16px,4vw);background:var(--night);color:#fff;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:15px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "c" "k";grid-template-rows:none}.hero .t{padding-right:max(16px,4vw)}.hero .k{padding-right:max(16px,4vw)}.hero .c{min-height:min(92vw,460px);margin-top:24px;border:0;border-block:1px solid var(--line)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#algos,#quiz,#how{grid-template-columns:minmax(0,1fr)}.trio{gap:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Экран машины */
+nav{background:#0c0e12;position:relative}nav a:first-child{color:var(--accent)}
+button.main,.btn.main{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+button.main:focus-visible,.btn.main:focus-visible{outline-color:#120202;outline-offset:-6px}
+.hero #glitch{width:100%;cursor:auto;pointer-events:none}#glitch[hidden]{display:none}
+.chh{margin:52px 0 10px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:28px 24px;margin-top:20px}.games a{display:grid;gap:10px;align-content:start;text-decoration:none}.games canvas{border:1.5px solid #343b44;aspect-ratio:2.4}.games a:hover canvas{border-color:var(--accent)}.games b{display:block;font:400 20px/1.3 "Russo One",sans-serif}.games a:hover b{text-decoration:underline;text-underline-offset:4px}.games em{font-style:normal;font-size:14px;color:var(--steel)}
+.boss{display:grid;grid-template-columns:clamp(110px,14vw,170px) minmax(0,1fr);gap:20px;align-items:center}.boss .face{display:block;background:radial-gradient(#2a3038,#0c0e12 72%);border:1.5px solid #343b44;padding:8px}.boss svg .orb{animation:eye 2.4s ease-in-out infinite}
+.boss>div{display:grid;gap:8px}.boss h3{margin:0}
+.hp{height:16px;background:#2c3138}.hp i{display:block;height:100%;background:linear-gradient(#ff6355,#dd2a1f);transition:width .7s}.dead .face{filter:grayscale(1) brightness(.35)}.struck .face{animation:struck .5s}@keyframes struck{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+#ch-one{padding-top:24px}.gm h1{font-size:clamp(28px,2.6vw,44px)}.gm .chq{max-width:none;font-size:16px}
+.field{height:clamp(250px,47vh - 80px,560px);background:#0c0e12;border:1.5px solid #343b44;cursor:crosshair}.gctl{display:grid;gap:14px;margin-top:14px}.lvb[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:disabled{opacity:.45;cursor:default;text-decoration:none}
+#g-hud{font-variant-numeric:tabular-nums}#g-msg{min-height:3em;max-width:none}#g-msg.won,#g-msg.lost{padding:14px 18px;background:#10303f;color:#e2f5ff;font-weight:500}#g-msg.lost{background:var(--mint);color:#fff}
+ol.chq{margin:8px 0 0;padding-left:22px}.stp{color:var(--steel);font-weight:600}.wide .ask{font-size:clamp(21px,1.9vw,32px);line-height:1.25;margin-top:4px}
+.msn{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}.photo{border:1.5px solid #343b44;image-rendering:pixelated}.pickline{display:grid;gap:12px}.pickline>button{display:grid;gap:6px;text-align:left;padding:14px 16px;align-content:center}.pickline>button:hover{border-color:var(--accent);text-decoration:none}.pickline b{font-weight:600}.pickline code{background:none;padding:0;color:#ff9d94;font-size:14px;font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}.pickline .yes{background:#10303f;border-color:var(--steel);opacity:1}.pickline .bad{border-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.tile{display:grid;gap:4px;align-content:start;padding:12px 14px;background:var(--night);border:1.5px solid #343b44;font-size:15px;line-height:1.35}.tile span{color:var(--mute)}.tile em{font-style:normal;font-weight:600}.tile.ok{border-color:var(--steel);background:#10303f}.tile.ok span,.tile.bad span{color:#dbe4ea}.tile.bad{border-color:var(--accent);background:var(--mint)}.tile.hot{border-color:#ffd34d}.dig{grid-template-columns:repeat(5,minmax(0,1fr))}.dig .tile{padding:8px;font-size:14px}.dig canvas{image-rendering:pixelated;aspect-ratio:1}
+.pad{width:min(100%,320px);aspect-ratio:1;border:1.5px solid var(--ink);touch-action:none;cursor:crosshair}
+@media(max-width:860px){.msn{grid-template-columns:minmax(0,1fr)}}
+.mail{position:relative;display:grid;place-items:center;min-height:200px;padding:28px;background:#0c0e12;border:1.5px solid #343b44;text-align:center;overflow:hidden}.mail p{font-size:clamp(20px,2.2vw,30px);line-height:1.35;max-width:26ch}.mail i{position:absolute;inset:0 0 auto;height:8px;background:var(--accent);transform-origin:0}.mail.hit{border-color:var(--accent)}
+.phrase{font-size:clamp(20px,2.2vw,30px);line-height:1.35;min-height:2.7em;max-width:34ch}.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.opts .yes,.opts .yes[aria-pressed=true]{background:#10303f;color:#e2f5ff;border-color:var(--steel)}.opts .bad,.opts .bad[aria-pressed=true]{background:var(--mint);color:#fff;border-color:var(--accent)}.chq{font-size:18px;max-width:78ch}#ch-res{font-weight:600;color:var(--steel)}#ch-res:empty{display:none}#ch-hints{display:grid;gap:12px}
+#sndon{position:fixed;right:20px;bottom:20px;z-index:9}#sndon[hidden]{display:none}
+#snd{flex:none;width:126px;padding:0 10px;border-color:var(--line);background:#0c0e12;font-size:15px;margin:4px 0}
+.mint,#lh{background:linear-gradient(90deg,#08090bd9,#08090b8c 60%,#08090b40),#1a0b0a url(img/steel.webp) center/cover}#algorithms{background:var(--night)}
+.lev{background:linear-gradient(90deg,#08090bc7,#08090b59),#1a0b0a url(img/steel.webp) 100% 60%/cover;box-shadow:inset 0 1px #ffffff2e,inset 0 -1px #000}
+button.main,.btn.main{background:linear-gradient(#ff6355,#f0352a 48%,#dd2a1f);box-shadow:inset 0 1px #ffffff80}
+.simple,.sum{border:1px solid #2c3138;box-shadow:inset 0 1px #ffffff1a,0 12px 28px #0006}
+.hero .c.big{border:0}
+.pic{position:absolute;inset:0 -32.3%;-webkit-mask-image:linear-gradient(#000 74%,#0000 99%);mask-image:linear-gradient(#000 74%,#0000 99%)}.skull .tags{pointer-events:none}.skull .tags a{pointer-events:auto}.simple{border-left:0;background:var(--night)}
+.sum{background:#1a1f26}.sum h3{color:var(--accent)}.formula{background:#1a1f26}
+.mod{border-top:2px solid var(--accent)}.mod a>b{color:var(--accent)}.mod em{background:#10303f;color:#bfe8ff}
+#quiz .right span{background:#10303f;color:#cdeeff}pre.out.good{background:#10303f;border-color:var(--steel);color:#e2f5ff}
+.num{color:var(--accent)}.mint .num,.cm .ok .num,.lev .num{color:inherit}
+.cm .ok{background:var(--accent)}textarea,pre{caret-color:var(--accent)}
+.skull{position:relative;margin-left:auto;width:min(100%,max(460px,91.9vh - 60px));aspect-ratio:820/892;overflow:hidden}
+@media(max-width:860px){.skull{width:min(100%,780px);margin:auto}}
+.skull svg{position:absolute;inset:0;height:100%}.skull a{cursor:pointer}.skull a text{font:400 27px "Russo One",sans-serif;fill:#fff;stroke:#160403;stroke-width:5px}.skull a tspan+tspan{font:500 24px "Golos Text",sans-serif;fill:#ffb9b2}
+.skull a:hover text{text-decoration:underline}.skull a:focus-visible{outline-offset:6px}
+.eye{animation:eye 3.2s ease-in-out infinite}@keyframes eye{50%{opacity:.45}}
+.hero .c.big{min-height:0}
+/* Падающий код позади всей страницы: на уроках бледнее и только по краям, чтобы не мешал читать */
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.8}
+#rain.read{opacity:.6;-webkit-mask-image:linear-gradient(90deg,#000,#0000 20% 80%,#000);mask-image:linear-gradient(90deg,#000,#0000 20% 80%,#000)}
+#program,#chall{background:#08090bc7}.hero:not(#lab) .t,.hero:not(#lab) .k{background:linear-gradient(90deg,#08090b00,#08090b94 10% 80%,#08090b00);text-shadow:0 0 4px #08090b,0 0 8px #08090b,0 0 16px #08090b,0 0 24px #08090b}.hero .btn.main{text-shadow:none}
+/* Первый экран на всю ширину окна: фото выходит за рамку подписей влево и вправо */
+@media(min-width:861px){
+.hero:not(#lab){grid-template-rows:minmax(auto,1fr) minmax(auto,1fr)}
+.hero:not(#lab) .t{align-content:end}.hero:not(#lab) .t,.hero:not(#lab) .k{position:relative;z-index:1}
+.hero:not(#lab) h1{font-size:clamp(36px,3.5vw,92px)}.hero:not(#lab) p{font-size:clamp(16px,.88vw,24px)}
+.skull{--w:min(51.2vw,max(460px,91.9vh - 60px));width:var(--w);max-width:100%;margin-right:clamp(0px,51.2vw - var(--w) - 16px,.323*var(--w));overflow:visible}
+.pic{-webkit-mask-image:linear-gradient(90deg,#0000 6%,#000 27%),linear-gradient(#000 74%,#0000 99%);mask-image:linear-gradient(90deg,#0000 6%,#000 27%),linear-gradient(#000 74%,#0000 99%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.hero:not(#lab){overflow:clip}}
+@media(min-width:861px){.mod ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}.mod li>a{height:100%;align-content:start}}
+@media(min-width:1300px){.band{padding-inline:4vw}}
+@media(min-width:1700px){.text{max-width:960px;font-size:19px}.wide{max-width:1400px}#lh p{font-size:20px}textarea,pre{font-size:16px}
+.head p,#how p{font-size:18px}h2{font-size:clamp(38px,2vw,56px)}.text h2{font-size:34px}}
+.refs h3{margin-top:36px;color:var(--accent)}.refs .it{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4px 28px;padding:14px 0;border-bottom:1px solid var(--line)}
+.refs .it>code{background:none;padding:0;font-size:15px;line-height:1.55;color:#fff;overflow-wrap:anywhere;white-space:pre-wrap}.refs .it p{grid-column:2;grid-row:1/3;font-size:16px;color:#d5dbe1}
+.refs .it pre{background:none;border:0;padding:0;color:#ff9d94;font-size:14px;line-height:1.5}.refs .set{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;color:#c9d0d7}
+.refs .set+.it{margin-top:6px}
+@media(max-width:700px){.chs .trio{grid-template-columns:minmax(0,1fr)}.row:has(.lvb){flex-wrap:nowrap}.lvb{flex:1;padding:0 4px;font-size:15px}nav{flex-wrap:wrap;gap:0 clamp(9px,2.4vw,18px)}nav a:not(:first-child){font-size:clamp(13px,3.4vw,15px)}nav a:first-child{width:calc(100% - 250px);white-space:nowrap;order:-3}#snd{order:-2;width:114px;padding:0 6px}#cont{order:-1}.refs .it{grid-template-columns:minmax(0,1fr)}.refs .it p{grid-column:1;grid-row:auto;order:-1}.skull a text{font-size:35px}.skull a tspan+tspan{font-size:31px}}
+@media(prefers-reduced-motion:reduce){.eye,.boss svg .orb,.struck .face{animation:none}.hp i{transition:none}}
+/* Меню: на широком экране вкладки в ряд, на узком — под кнопкой */
+#menub{display:none}p code,li code{overflow-wrap:anywhere}
+@media(max-width:1300px){nav{flex-wrap:wrap;gap:0 12px;padding-top:6px;padding-bottom:6px}#menub{display:block;order:-1;margin:0;min-height:44px;padding:8px 14px}nav a:first-child{order:-3}#snd{order:-2;width:128px}
+nav a:not(:first-child){display:none!important}nav.open a:not(:first-child){display:block!important;order:0;flex:1 0 100%;margin:0;padding:13px 4px;font-size:18px;border-top:1px solid #ffffff2e}nav.open #menub+a{margin-top:8px}nav.open #cont{margin:8px 0 6px;padding:13px;text-align:center;border-top:0;background:var(--accent);color:var(--on);font-weight:700}}
+@media(max-width:360px){nav{gap:0 8px}#snd{width:104px}}
+#home{scroll-margin-top:140px}
+/* Видео */
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:28px 24px;margin-top:16px}#vl h3{margin:44px 0 0;color:var(--accent);font-size:24px}
+.vid{display:grid;gap:8px;align-content:start}.vid>b{font-weight:600;font-size:18px;line-height:1.35}.vid>p{margin:0;font-size:15px;color:var(--mute)}
+.vplay{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border:1.5px solid #343b44;background:radial-gradient(#2a3038,#0c0e12 75%)}.vplay img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vplay svg{position:relative;width:68px;filter:drop-shadow(0 2px 8px #000a)}.vplay:hover{border-color:var(--accent)}
+.vlen{position:absolute;right:8px;bottom:8px;padding:2px 8px;background:#08090be6;color:#fff;font-size:14px}
+.one .vplay svg{width:92px}.vid.on{grid-column:1/-1}.vid.on .vplay{display:none}.vbox{display:grid;gap:12px}.vplay{padding:0;width:100%;min-height:0;cursor:pointer;clip-path:none}.vids.one{grid-template-columns:minmax(0,1fr)}.vtext{margin-top:4px}.vtext summary{cursor:pointer;min-height:44px;padding:10px 0}.vbox video{display:block;width:100%;max-width:calc(78vh*16/9);aspect-ratio:16/9;border:1.5px solid #343b44;background:#000}.vno{padding:28px;border:1.5px solid #343b44}
+/* Полный урок и раздел для профи */
+.lvsw{display:flex;gap:0;justify-self:start}.lvsw a{padding:10px 18px;min-height:44px;border:1.5px solid var(--ink);text-decoration:none;font-weight:600;background:#08090bcc}.lvsw a+a{border-left:0}.lvsw a[aria-current]{background:var(--ink);color:var(--bg)}.ask2{border-bottom:1px solid var(--line)}.ask2 summary{font-weight:600}.ask2 p{padding-bottom:14px}
+.start2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.start2 a{display:grid;gap:8px;align-content:start;padding:22px 24px;background:var(--night);border:1px solid #343b44;text-decoration:none}.start2 a:hover{border-color:var(--accent)}.start2 h3{color:var(--accent)}@media(max-width:860px){.start2{grid-template-columns:minmax(0,1fr)}}
+.fh{display:grid;gap:14px}.fh p{font-size:18px;max-width:80ch}.fprog{display:grid;gap:8px;max-width:520px}.fprog b{color:#fff}
+nav.ftoc{display:block;padding:0 0 12px;border:0;background:none;overflow:visible}nav.ftoc ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:0 40px}nav.ftoc ol a,nav.ftoc a:first-child,nav.ftoc a:not(:first-child){display:grid!important;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:auto;margin:0;white-space:normal;padding:12px 0;border:0;border-bottom:1px solid var(--line);font:500 17px/1.35 "Golos Text",sans-serif;color:var(--ink);min-height:48px}.ftoc b{font:400 20px "Russo One",sans-serif;color:var(--accent)}.ftoc em{font-style:normal;font-size:14px;background:#10303f;color:#bfe8ff;padding:2px 10px}.ftoc em:empty{display:none}
+.fpart{padding-top:clamp(52px,6vw,88px);scroll-margin-top:0}.fpart .text>h2{margin-top:6px}.fpart>.wide{margin-top:32px}.fpart>.wide+.text{margin-top:8px}.fpart details summary{cursor:pointer;min-height:44px;padding:10px 0}.fpart details p{margin-bottom:12px}
+.flab{color:var(--mute);font-size:15px;margin-bottom:8px}.fpic{display:block;max-width:100%;height:auto;margin-top:10px}
+.ftask{background:var(--night);border:1px solid var(--line);padding:clamp(18px,2.4vw,32px)}
+.tb{overflow-x:auto}.tb table{border-collapse:collapse;width:100%;font-size:.94em}.tb th,.tb td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}.tb th{color:#ff8a80;font-weight:600}
+.text ol.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;counter-reset:f}.text ol.flow li{margin:0;padding:12px 14px;background:var(--night);border:1px solid #343b44;font-size:15px;counter-increment:f}.flow b{display:block;font-size:17px}.flow b::before{content:counter(f) ". ";color:var(--accent)}
+.fcm{gap:8px}.fcm div{border:1.5px solid #343b44}.fcm div.ok{background:#10303f;color:#e2f5ff;border-color:var(--steel)}.fcm b{display:block;font-size:17px;margin-bottom:4px}.sg{margin:16px 0 0}.sgt text{font-size:16px}.kf u{text-decoration:none}@media(min-width:1101px) and (max-width:1200px){nav{gap:16px}}
+.kf{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:6px;font-size:14px;align-items:center}.kf span{padding-right:8px}.kf i{font-style:normal;text-align:center;padding:8px 2px;background:#1c2127;color:var(--mute)}.kf .x{background:var(--accent);color:var(--on);font-weight:600}
+.fq>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,4vw,56px)}.fq fieldset{border:0;margin:0;padding:0}.fq legend{font-weight:600;font-size:18px;padding:0;margin-bottom:4px}.fq .why{min-height:1.6em;font-size:15px}.fq .right span{font-weight:600;background:#10303f;color:#cdeeff;padding:1px 6px}.fq .wrong span{text-decoration:line-through}.fend{font-size:15px;color:var(--mute);max-width:none}.fend b{color:var(--steel)}.fend b:not(:empty){margin-right:8px}
+@media(max-width:700px){.fq>div{grid-template-columns:minmax(0,1fr)}.sgt text{font-size:25px}.sg svg{overflow:visible}.kf u{display:none}.kf{gap:4px;font-size:12px}.kf span{padding-right:2px}.tb table{font-size:15px}.tb th,.tb td{padding-right:12px}}
+@media(max-width:360px){.kf{font-size:10px;gap:3px}#lh h1,.fh h1{font-size:25px;hyphens:auto;overflow-wrap:anywhere}}
+/* Список полных уроков */
+.allf{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}.allf a{display:flex;flex-direction:column;height:100%;padding:20px;border:1px solid var(--line);background:#08090bcc;color:inherit;text-decoration:none}.allf a:hover,.allf a:focus-visible{border-color:var(--ink)}.allf h2{font-size:21px;margin:0 0 6px;overflow-wrap:anywhere}.allf p{margin:0 0 14px}.allf small{margin-top:auto}.allf .hp{margin-top:8px}
+/* Вкладки и сворачивание вместо длинных страниц */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;scroll-margin-top:12px}.tabs button{background:#08090bcc}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#lh{padding-bottom:28px}.fh.fs{padding-block:clamp(28px,3vw,44px) 28px}.fs h1{font-size:clamp(28px,3.4vw,46px)}.fpart{padding-top:clamp(28px,3vw,44px)}#lb{padding-block:clamp(28px,3vw,44px)}#practice{padding-top:clamp(28px,3vw,44px)}#practice.thin{padding-top:0}#practice.thin>.wide{margin-top:0}
+[data-t]>:first-child{margin-top:0!important}.fpart [data-t] .text>h2{margin-top:36px}.fpart [data-t]>.text:first-child>h2{margin-top:0}.fpart .wide{margin-top:32px}.fpart [data-t]>.wide:first-child{margin-top:0}
+.nav2 .btn,.nav2 button{height:auto;padding-block:10px;text-align:left}.more{margin-top:28px}
+.lvl{margin-top:14px}.lvl>summary{cursor:pointer;list-style:none;position:relative;margin:0;padding-right:64px}.lvl>summary::-webkit-details-marker,.vmod>summary::-webkit-details-marker{display:none}.lvl>summary::after,.vmod>summary::after{content:"+";position:absolute;right:24px;top:50%;transform:translateY(-50%);font:400 32px/1 "Russo One",sans-serif}.lvl[open]>summary::after,.vmod[open]>summary::after{content:"−"}.lvl>summary small{color:#fffc}.lvl>summary p{margin-top:4px}
+.vmod{border-bottom:1px solid var(--line)}.vmod>summary{cursor:pointer;list-style:none;position:relative;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:18px 64px 18px 0}#vl .vmod h3,.refs .vmod h3{margin:0}.vmod>.it:last-child{border-bottom:0;margin-bottom:12px}.vmod .vids{margin:4px 0 28px}
+@media(max-width:600px){.tabs{gap:6px}.tabs button{padding:0 11px;font-size:15px}.nav2>*{flex:1 1 100%}.tb1 span{display:none}}
+/* Шпаргалки и энциклопедия */
+.sheet{columns:2 480px;column-gap:48px}.sheet details{break-inside:avoid-column;margin:0 0 30px}.sheet summary{cursor:pointer;list-style:none;padding:6px 0;border-bottom:2px solid var(--accent)}.sheet summary::-webkit-details-marker{display:none}.sheet h2{font-size:21px;margin:0}.sheet dl{margin:0}.sheet dl>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 18px;padding:9px 0;border-bottom:1px solid var(--line)}.sheet dt,.sheet dd{margin:0;overflow-wrap:anywhere;font-size:16px;line-height:1.45}.sheet .st dt{font-weight:600}.sheet .st>div{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.sheet code{font-size:14.5px;white-space:pre-wrap;color:#ffd7d2}.stip{margin:10px 0 0;padding:10px 14px;background:var(--night);border:1px solid var(--line);font-size:16px}
+.pdfs:empty{display:none}.wf{display:grid;grid-template-columns:minmax(0,420px) minmax(0,280px);gap:16px 24px}.abc{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 14px}.abc button{min-width:44px;min-height:44px;padding:0 8px;background:#08090bcc}.abc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.wl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px 40px}.wl li{margin:0}.wl a{display:block;padding:6px 0 2px;overflow-wrap:anywhere}.wl b{font:400 19px "Russo One",sans-serif}.wl i{color:var(--mute);font-size:15px}.wl p{margin:0}.wd{font-size:1.15em}
+@media(max-width:600px){.wf{grid-template-columns:minmax(0,1fr)}.sheet dl>div,.sheet .st>div{grid-template-columns:minmax(0,1fr)}.abc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.abc button{flex:none}}
+</style></head><body>
+<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
+<main>
+<div id="home">
+<section class="hero"><div class="t"><h1>Научитесь создавать машины, которые учатся</h1>
+<p>Курс машинного обучения от нуля до профи, простым языком: 64 подробных урока от первой строчки на Python до запуска моделей в работу. Код запускается прямо здесь, устанавливать ничего не нужно.</p></div>
+<div class="c big"><div class="skull"><div class="pic"><svg viewBox="0 8 1350 892" role="img" aria-label="Терминатор с горящими красными глазами"><defs><radialGradient id="glow"><stop stop-color="#ff5a3a" stop-opacity=".75"/><stop offset=".3" stop-color="#ff2a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient></defs>
+<image href="img/hero.jpg" width="1350" height="900"/><g class="eye"><circle cx="543" cy="308" r="80" fill="url(#glow)"/><circle cx="780" cy="312" r="80" fill="url(#glow)"/></g></svg><canvas id="glitch" width="1350" height="892" aria-hidden="true" hidden></canvas></div>
+<svg class="tags" viewBox="265 8 820 892" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Подписи ведут к урокам"><g fill="none" stroke="#ff6a5e" stroke-width="2.5"><circle cx="780" cy="312" r="62" stroke-dasharray="64 33.4"/><path d="M780 238V260M780 364V386M706 312H728M832 312H854M826 270L952 142H1066M500 130L430 118H285M600 590L440 798H285"/></g>
+<a href="#lesson-cnn"><text x="1066" y="98" text-anchor="end"><tspan>Зрение</tspan><tspan x="1066" dy="30">свёртки</tspan></text></a><a href="#lesson-neural"><text x="285" y="74"><tspan>Мышление</tspan><tspan x="285" dy="30">нейросети</tspan></text></a><a href="#lesson-attention"><text x="285" y="784"><tspan>Речь</tspan><tspan x="285" dy="46">трансформеры</tspan></text></a></svg></div></div>
+<div class="k"><div class="row"><a class="btn main" id="go" href="#lesson-intro">Начать первый урок</a><a class="btn" href="#all">Полные уроки</a><a class="btn" href="#pro">Для профи</a><a class="btn" href="#program">Программа</a></div>
+<div class="trio"><div><span class="num" id="nd">0 из 64</span><small>уроков пройдено</small></div><div><span class="num" id="nt">0 из 64</span><small>заданий решено</small></div><div><span class="num" id="nq">0 из 192</span><small>верных ответов</small></div></div>
+<p><b>Что нужно знать:</b> только школьную арифметику и простые уравнения. Остальное объясняется с нуля.</p>
+<p><small>Подписи на картинке ведут к урокам о том, как машина видит, думает и говорит.</small></p></div></section>
+<section class="band" id="start"><div class="head"><h2>С чего начать именно вам</h2></div><div class="start2"><a href="#lesson-py-basics"><h3>Я с нуля</h3><p>64 коротких урока по порядку: сначала Python и таблицы, потом математика и модели.</p></a><a href="#full"><h3>Знаю Python</h3><p>Один большой урок: весь путь от данных до готовой программы на понятном примере.</p></a><a href="#pro"><h3>Уже работаю с моделями</h3><p>16 сложных тем: бустинг и автоградиент с нуля, конформные интервалы, причинность, KV-кэш, А/Б-тесты, антифрод.</p></a></div></section>
+<section class="band" id="program"><div class="head"><h2>Программа курса</h2><p>Проходите по порядку: каждый урок опирается на предыдущие. Если Python или математику уже знаете, смело начинайте с нужного раздела. Прогресс сохраняется в этом браузере.</p></div><div id="mods"></div></section>
+<section class="band mint"><div class="head" style="margin-bottom:28px"><h2>Как устроен каждый урок</h2></div><div id="how"><div><h3>Теория</h3><p>Урок разделён на вкладки. Сначала короткий видеоурок и объяснение простыми словами, затем разбор по шагам и справочник функций.</p></div><div><h3>Пример</h3><p>Готовый код. Запустите его, измените числа и посмотрите, что будет.</p></div><div><h3>Задание</h3><p>Пишете код сами, проверка скажет, что не так. Затем задача для самостоятельной работы.</p></div><div><h3>Вопросы</h3><p>Три вопроса с пояснением, чтобы закрепить главное.</p></div></div></section>
+</div>
+<article id="lesson" hidden><header class="band mint" id="lh"></header><section class="band" id="lb"></section></article>
+<div id="demos">
+<section class="band" id="d-vectors" hidden><div class="head"><h2>Покрутите векторы сами</h2><p>Меняйте координаты и следите за знаком. Пунктир показывает сумму a + b: угол напротив начала координат.</p></div><div class="two"><svg id="vsvg" viewBox="0 0 480 480" class="sq" role="img" aria-label="Два вектора на плоскости"></svg><div class="side"><div class="trio" style="grid-template-columns:1fr 1fr"><div><span class="num" id="vdot"></span><small>a · b</small></div><div><span class="num" id="vcos"></span><small>косинус угла</small></div></div><p id="vmsg" aria-live="polite"></p><div class="trio" style="grid-template-columns:1fr 1fr"><label class="f">a, вправо <b id="axv"></b><input type="range" id="ax" min="-4" max="4" step="0.5" value="3"></label><label class="f">a, вверх <b id="ayv"></b><input type="range" id="ay" min="-4" max="4" step="0.5" value="1"></label></div><div class="trio" style="grid-template-columns:1fr 1fr"><label class="f">b, вправо <b id="bxv"></b><input type="range" id="bx" min="-4" max="4" step="0.5" value="1"></label><label class="f">b, вверх <b id="byv"></b><input type="range" id="by" min="-4" max="4" step="0.5" value="3"></label></div></div></div></section>
+<section class="band" id="d-matrix" hidden><div class="head"><h2>Матрица двигает плоскость</h2><p>Первый столбец матрицы показывает, куда попадёт стрелка x, второй — куда попадёт y. Всё остальное следует за ними.</p></div><div class="two"><svg id="msvg" viewBox="0 0 480 480" class="sq" role="img" aria-label="Плоскость после преобразования матрицей"></svg><div class="side"><div><span class="num" id="mdet"></span><small>определитель</small></div><p id="mmsg" aria-live="polite"></p><div class="trio" style="grid-template-columns:1fr 1fr"><label class="f">строка 1, столбец 1 <b id="mav"></b><input type="range" id="ma" min="-2" max="2" step="0.1" value="1.5"></label><label class="f">строка 1, столбец 2 <b id="mbv"></b><input type="range" id="mb" min="-2" max="2" step="0.1" value="0.5"></label></div><div class="trio" style="grid-template-columns:1fr 1fr"><label class="f">строка 2, столбец 1 <b id="mcv"></b><input type="range" id="mc" min="-2" max="2" step="0.1" value="0"></label><label class="f">строка 2, столбец 2 <b id="mdv"></b><input type="range" id="md" min="-2" max="2" step="0.1" value="1"></label></div><div class="row"><button data-m="0,-1,1,0">Поворот на 90°</button><button data-m="2,0,0,1.5">Растяжение</button><button data-m="1,1,0,1">Сдвиг</button><button data-m="1,1,0.5,0.5">Сплющить</button><button data-m="1,0,0,1">Ничего не менять</button></div></div></div></section>
+<section class="band" id="d-derivative" hidden><div class="head"><h2>Как линия становится касательной</h2><p>Красная линия проходит через две точки графика. Сдвигайте ползунок h, чтобы вторая точка подошла к первой.</p></div><div class="two"><svg id="dsvg" viewBox="0 0 480 480" class="sq" role="img" aria-label="График функции и касательная"></svg><div class="side"><div class="trio" style="grid-template-columns:1fr 1fr"><div><span class="num" id="dk"></span><small>наклон по двум точкам</small></div><div><span class="num" id="dt"></span><small>производная по формуле</small></div></div><p id="dmsg" aria-live="polite"></p><label class="f">Функция<select id="fn"><option value="sq">x² / 2</option><option value="sin">2 · sin x</option><option value="cub">(x³ − 6x) / 4</option></select></label><label class="f">Точка x <b id="dxv"></b><input type="range" id="dx" min="-3" max="3" step="0.1" value="1"></label><label class="f">Расстояние h <b id="dhv"></b><input type="range" id="dh" min="0" max="7" step="1" value="1"></label></div></div></section>
+<section class="hero" id="lab" hidden>
+<div class="t"><h2>Лаборатория: обучите нейросеть</h2>
+<p>Сеть видит только координаты точек и учится отличать закрашенные от пустых. Красная область — там, где она ждёт закрашенную точку. Нажмите на поле, чтобы добавить свою.</p></div>
+<div class="c" id="slot-lab"><canvas id="field" role="img" aria-label="Поле с точками двух классов и границей решения нейросети"></canvas></div>
+<div class="k">
+<div class="row"><button class="main" id="play">Пауза</button><button id="reset">Начать заново</button></div>
+<div class="trio"><div><span class="num" id="ep">0</span><small>эпох пройдено</small></div><div><span class="num" id="atr">–</span><small>верно на обучении</small></div><div><span class="num" id="ate">–</span><small>верно на новых точках</small></div></div>
+<label class="f">Рисунок данных<select id="shape"><option value="spiral">Спираль — трудно</option><option value="moons">Полумесяцы</option><option value="circles">Круг в кольце</option><option value="xor">Шахматка (XOR)</option></select></label>
+<div class="trio" style="grid-template-columns:1fr 1fr"><label class="f">Нейронов в слое <b id="nv">8</b><input type="range" id="neurons" min="1" max="10" value="8"></label>
+<label class="f">Скорость обучения <b id="lv">0,01</b><input type="range" id="lr" min="0" max="5" value="2"></label></div>
+<fieldset class="seg"><legend style="float:left;margin-right:16px">Добавлять точку:</legend><label><input type="radio" name="cls" id="cls1" checked><span class="dot a"></span>закрашенную</label><label><input type="radio" name="cls" id="cls0"><span class="dot"></span>пустую</label></fieldset>
+</div></section>
+
+<section class="band night" id="network" hidden><div class="head"><h2>Каждый нейрон видит свой кусочек узора</h2><p>Это та же сеть, что и выше, в реальном времени. Первый слой умеет проводить только плавные прямые границы, второй складывает из них изгибы, а выход — готовый ответ. Чем толще линия, тем сильнее связь: красная усиливает сигнал, серая ослабляет.</p></div>
+<canvas id="inside" role="img" aria-label="Схема нейросети: входы, два скрытых слоя и выход"></canvas></section>
+
+<section class="band" id="regression" hidden><div class="head"><h2>Обучение — это поиск наименьшей ошибки</h2><p>Попробуйте провести линию вручную, чтобы она предсказывала цену квартиры по площади. Затем поручите это градиентному спуску: на каждом шаге он немного сдвигает оба параметра туда, где ошибка меньше.</p></div>
+<div class="two"><div><svg id="reg" height="400" role="img" aria-label="Цена квартиры в зависимости от площади и линия предсказания"></svg><small>Учебные данные, цены вымышлены.</small></div>
+<div class="side"><div><span class="num" id="rm"></span><small>типичная ошибка предсказания (RMSE)</small></div>
+<label class="f">Наклон, млн ₽ за м² <b id="wv"></b><input type="range" id="w" min="-0.1" max="0.4" step="0.001" value="0.03"></label>
+<label class="f">Сдвиг, млн ₽ <b id="bv"></b><input type="range" id="b" min="-6" max="16" step="0.01" value="11"></label>
+<div class="row"><button class="main" id="gd">Спуститься до минимума</button><button id="one">Один шаг</button></div><p id="rmsg" aria-live="polite"></p></div></div></section>
+
+<section class="band mint" id="algorithms" hidden><div class="head"><h2>Три алгоритма, одни и те же данные</h2><p>Поставьте k = 1 или глубину 10: на обучающих точках будет почти 100 %, а на новых результат часто хуже. Это переобучение — модель запомнила шум вместо закономерности.</p>
+<label class="f" style="max-width:420px">Шум в данных <b id="nov"></b><input type="range" id="noise" min="5" max="50" value="28"></label></div>
+<div id="algos">
+<article><h3>Логистическая регрессия</h3><canvas id="c0" role="img" aria-label="Граница логистической регрессии"></canvas><div id="r0"></div><label class="f">Настраивать нечего<br><small>граница всегда прямая</small></label><p>Быстрая и понятная: видно вклад каждого признака. Хорошая первая модель, но изогнутую границу без новых признаков не построит.</p></article>
+<article><h3>k ближайших соседей</h3><canvas id="c1" role="img" aria-label="Граница метода ближайших соседей"></canvas><div id="r1"></div><label class="f">Соседей, k <b id="kv"></b><input type="range" id="k" min="1" max="41" step="2" value="1"></label><p>Смотрит, каких точек рядом больше. Обучения почти нет, зато предсказания медленные на больших данных. Признаки нужно привести к одному масштабу.</p></article>
+<article><h3>Дерево решений</h3><canvas id="c2" role="img" aria-label="Граница дерева решений"></canvas><div id="r2"></div><label class="f">Глубина <b id="dv"></b><input type="range" id="depth" min="1" max="10" value="4"></label><p>Цепочка вопросов «больше или меньше». Масштаб признаков не важен. Сотни деревьев вместе — это случайный лес и градиентный бустинг, сильный выбор для таблиц.</p></article>
+</div></section>
+
+<section class="band" id="metrics" hidden><div class="head"><h2>Доли верных ответов мало</h2><p>Фильтр спама ставит каждому письму оценку от 0 до 1. Порог решает, что отправить в спам. Подвиньте его: поймать больше спама почти всегда значит потерять больше нужных писем.</p></div>
+<div class="two"><div><svg id="spam" height="300" role="img" aria-label="Распределение писем по оценке спама"></svg><label class="f">Порог <b id="tv"></b><input type="range" id="thr" min="5" max="95" step="5" value="50"></label>
+<div class="row" style="gap:20px"><span><span class="dot a"></span> спам</span><span><span class="dot"></span> нужное письмо</span><small>Письма смоделированы.</small></div></div>
+<div class="side"><div class="cm mint" id="cm" style="padding:2px"></div>
+<div class="trio"><div><span class="num" id="pr"></span><small>точность: доля спама среди пойманного</small></div><div><span class="num" id="rc"></span><small>полнота: доля пойманного спама</small></div><div><span class="num" id="f1"></span><small>F1: баланс двух первых</small></div></div></div></div></section>
+
+</div>
+<section class="band" id="practice" hidden></section>
+<div id="fullp" hidden></div>
+<section class="band" id="chall" hidden><div class="head"><h2>Челленджи</h2><p>Играйте, зарабатывайте очки и звания. Каждая победа учит приёму из машинного обучения.</p></div><div id="ch-list"></div></section>
+<section class="band" id="ch-one" hidden></section>
+<section class="band" id="videos" hidden><div class="head"><h2>Видео</h2><p>Видеоурок к каждой теме: анимация, русская озвучка и субтитры. Посмотрите за минуту, о чём тема, затем откройте урок.</p><label class="f" style="max-width:420px">Найти<input type="search" id="vs" autocomplete="off"></label><div class="row" style="gap:0 24px"><label class="check"><input type="checkbox" id="vnew">Только непросмотренные</label></div></div><div id="vl"></div></section>
+<section class="band" id="refall" hidden><div class="head"><h2>Справочник</h2><p>Функции, формулы и команды из всех уроков. Введите название или что хотите сделать: groupby, пропуски, сортировка.</p><label class="f" style="max-width:420px">Найти<input type="search" id="rs" autocomplete="off"></label></div><div id="rl" class="refs"></div><button id="rmore" class="more" hidden></button></section>
+</main>
+<footer><span>Курс машинного обучения</span><span>Код и модели работают в вашем браузере.</span><a href="#home">К началу курса</a></footer>
+<script src="lessons.js"></script><script src="lessons-tools.js"></script><script src="lessons-math.js"></script><script src="lessons-deep.js"></script><script src="lessons-pro.js"></script><script src="lessons-extra.js"></script><script src="ref.js"></script><script src="details.js"></script><script src="program.js"></script><script src="challenges.js"></script><script src="games.js"></script><script src="missions.js"></script><script src="robots.js"></script><script src="demos.js"></script><script src="full-code.js"></script><script src="full-out.js"></script><script src="full.js"></script><script src="pro-code.js"></script><script src="pro-out.js"></script><script src="pro.js"></script><script src="k-code.js"></script><script src="k-math.js"></script><script src="k-ml.js"></script><script src="k-out.js"></script><script src="videos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fmt=(v,d=0)=>v.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d}),pct=v=>Math.round(v*100)+' %';
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(6.28318*r());
+const css=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c.match(/[\d.]+/g).slice(0,3).map(Number)};
+let C;const colors=()=>C={bg:css('--bg'),ink:css('--ink'),mint:css('--mint')};colors();
+const rgb=a=>`rgb(${a.join()})`;
+const fit=(cv)=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,w,h]};
+
+// Данные: [x, y, класс]
+function make(kind,n,noise,seed){const r=rng(seed),out=[];for(let i=0;i<n;i++){const c=i%2,u=r();let x,y;
+ if(kind==='spiral'){const t=.12+u*.85,a=t*8+c*Math.PI;x=t*Math.cos(a);y=t*Math.sin(a)}
+ else if(kind==='moons'){const a=u*Math.PI;x=c?Math.cos(a)*.6-.3:.3-Math.cos(a)*.6;y=c?Math.sin(a)*.6-.18:.18-Math.sin(a)*.6}
+ else if(kind==='circles'){const a=u*6.2832,q=c?r()*.42:.72+r()*.2;x=q*Math.cos(a);y=q*Math.sin(a)}
+ else{x=(.1+u*.8)*(r()<.5?-1:1);y=(.1+r()*.8)*((x>0)===!!c?1:-1)}
+ out.push([x+gauss(r)*noise,y+gauss(r)*noise,c])}return out}
+
+// Нейросеть 2-n-n-1, tanh + сигмоида, оптимизатор Adam
+class Net{
+ constructor(n,seed){const r=rng(seed);this.s=[2,n,n,1];this.t=0;this.W=[];
+  for(let l=0;l<3;l++){const a=this.s[l],b=this.s[l+1],w=new Float64Array(b*(a+1));for(let j=0;j<b;j++)for(let i=0;i<=a;i++)w[j*(a+1)+i]=i<a?gauss(r)*(l?Math.sqrt(1/a):1.6):(l?0:gauss(r)*.6);this.W.push(w)}
+  this.m=this.W.map(w=>new Float64Array(w.length));this.v=this.W.map(w=>new Float64Array(w.length));this.g=this.W.map(w=>new Float64Array(w.length));
+  this.a=this.s.map(k=>new Float64Array(k));this.d=this.s.map(k=>new Float64Array(k))}
+ run(x,y){const A=this.a;A[0][0]=x;A[0][1]=y;for(let l=0;l<3;l++){const a=this.s[l],b=this.s[l+1],w=this.W[l];for(let j=0;j<b;j++){let z=w[j*(a+1)+a];for(let i=0;i<a;i++)z+=w[j*(a+1)+i]*A[l][i];A[l+1][j]=l<2?Math.tanh(z):1/(1+Math.exp(-z))}}return A[3][0]}
+ epoch(data,lr){this.g.forEach(g=>g.fill(0));for(const p of data){this.d[3][0]=this.run(p[0],p[1])-p[2];
+   for(let l=2;l>=0;l--){const a=this.s[l],b=this.s[l+1],w=this.W[l],g=this.g[l];for(let j=0;j<b;j++){const e=this.d[l+1][j];for(let i=0;i<a;i++)g[j*(a+1)+i]+=e*this.a[l][i];g[j*(a+1)+a]+=e}
+    if(l)for(let i=0;i<a;i++){let e=0;for(let j=0;j<b;j++)e+=this.d[l+1][j]*w[j*(a+1)+i];this.d[l][i]=e*(1-this.a[l][i]**2)}}}
+  this.t++;const c1=1-.9**this.t,c2=1-.999**this.t;for(let l=0;l<3;l++)for(let i=0;i<this.W[l].length;i++){const g=this.g[l][i]/data.length+1e-4*this.W[l][i],m=this.m[l][i]=.9*this.m[l][i]+.1*g,v=this.v[l][i]=.999*this.v[l][i]+.001*g*g;this.W[l][i]-=lr*(m/c1)/(Math.sqrt(v/c2)+1e-8)}}
+}
+const acc=(f,d)=>d.reduce((s,p)=>s+((f(p[0],p[1])>.5)===!!p[2]),0)/d.length;
+const off=document.createElement('canvas');
+function paint(cv,f,pts,cell,hard,span=2.3){const[g,w,h]=fit(cv);if(!w)return;const sc=Math.min(w,h)/span,nx=Math.ceil(w/cell),ny=Math.ceil(h/cell);off.width=nx;off.height=ny;const o=off.getContext('2d'),im=o.createImageData(nx,ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const p=f(((i+.5)*w/nx-w/2)/sc,-((j+.5)*h/ny-h/2)/sc),t=hard?+(p>.5):Math.max(0,Math.min(1,(p-.5)*2.5+.5)),q=(j*nx+i)*4;for(let c=0;c<3;c++)im.data[q+c]=C.bg[c]+(C.mint[c]-C.bg[c])*t;im.data[q+3]=255}
+ o.putImageData(im,0,0);g.imageSmoothingEnabled=!hard;g.drawImage(off,0,0,w,h);
+ const R=Math.max(3,Math.min(5.5,w/90));for(const p of pts){g.beginPath();g.arc(w/2+p[0]*sc,h/2-p[1]*sc,R,0,7);g.fillStyle=rgb(p[2]?C.ink:C.bg);g.fill();g.lineWidth=1.6;g.strokeStyle=rgb(p[2]?C.bg:C.ink);g.stroke()}}
+
+// Главное поле
+const rates=[.001,.003,.01,.03,.1,.3];let net,train,test,seed=7,playing=!still,seen=true,frame=0;
+const draw=()=>{paint($('field'),(x,y)=>net.run(x,y),train,9);$('ep').textContent=fmt(net.t);$('atr').textContent=pct(acc((x,y)=>net.run(x,y),train));$('ate').textContent=pct(acc((x,y)=>net.run(x,y),test))};
+function inside(){const[g,w,h]=fit($('inside'));if(!w)return;g.clearRect(0,0,w,h);const n=net.s[1],T=Math.min(w<500?34:58,(h-30)/n-4),O=Math.min(w*.24,h*.5,190),X=[T*.5,w*.36,w*.62,w-O/2-1],top=26,H=h-top;
+ const Y=(l,j)=>l===3?top+H/2:top+H*(l?(j+.5)/n:(j+1)/3);const size=[T,T,T,O];
+ for(let l=0;l<3;l++){const a=net.s[l],b=net.s[l+1];for(let j=0;j<b;j++)for(let i=0;i<a;i++){const v=net.W[l][j*(a+1)+i],x1=X[l]+size[l]/2,x2=X[l+1]-size[l+1]/2,m=(x1+x2)/2;g.beginPath();g.moveTo(x1,Y(l,i));g.bezierCurveTo(m,Y(l,i),m,Y(l+1,j),x2,Y(l+1,j));g.lineWidth=Math.min(5,Math.abs(v)*1.3+.2);g.globalAlpha=Math.min(.9,.15+Math.abs(v)*.3);g.strokeStyle=v>0?'#ff4a3d':'#7b858f';g.stroke()}}g.globalAlpha=1;
+ const N=22,ims=net.s.map(k=>Array.from({length:k},()=>new ImageData(N,N)));
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){net.run((x+.5)/N*2.2-1.1,1.1-(y+.5)/N*2.2);for(let l=0;l<4;l++)for(let j=0;j<net.s[l];j++){const t=l===3?net.a[3][0]:(net.a[l][j]+1.1)/2.2,d=ims[l][j].data,q=(y*N+x)*4,u=Math.max(0,Math.min(1,t));d[q]=20+232*u;d[q+1]=23+38*u;d[q+2]=28+20*u;d[q+3]=255}}
+ off.width=off.height=N;const o=off.getContext('2d');g.imageSmoothingEnabled=true;ims.forEach((L,l)=>L.forEach((im,j)=>{o.putImageData(im,0,0);const s=size[l];g.drawImage(off,X[l]-s/2,Y(l,j)-s/2,s,s);g.lineWidth=1.5;g.strokeStyle='#fff';g.strokeRect(X[l]-s/2,Y(l,j)-s/2,s,s)}));
+ g.fillStyle='#fff';g.font='14px "Golos Text",sans-serif';g.textAlign='left';g.fillText('Входы',0,14);g.textAlign='center';g.fillText(w<500?'Слой 1':'Первый слой',X[1],14);g.fillText(w<500?'Слой 2':'Второй слой',X[2],14);g.textAlign='right';g.fillText('Ответ',w,14)}
+const setPlay=v=>{playing=v;$('play').textContent=v?'Пауза':'Обучать дальше'};
+const rate=()=>rates[+$('lr').value];
+function start(fresh){if(fresh){const k=$('shape').value,z=k==='spiral'?.022:.06;train=make(k,200,z,seed);test=make(k,200,z,seed+99)}net=new Net(+$('neurons').value,seed+3);for(let i=0;i<(still?900:220);i++)net.epoch(train,rate());draw();inside()}
+start(true);setPlay(playing);
+const loop=()=>{frame++;if(playing&&seen){for(let i=0;i<4;i++)net.epoch(train,rate());if(frame%2===0)draw();if(frame%8===0)inside();if(net.t>=4000)setPlay(false),draw(),inside()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+const vis=new Set,io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));seen=vis.size>0});io.observe($('field'));io.observe($('inside'));
+$('play').onclick=()=>{if(!playing&&net.t>=4000)start(false);setPlay(!playing)};
+$('reset').onclick=()=>{seed+=11;start(true);setPlay(true)};
+$('shape').onchange=()=>{start(true);setPlay(true)};
+$('neurons').oninput=()=>{$('nv').textContent=$('neurons').value;start(false);setPlay(true)};
+$('lr').oninput=()=>{$('lv').textContent=String(rate()).replace('.',',')};
+$('field').onclick=e=>{const b=$('field').getBoundingClientRect(),s=Math.min(b.width,b.height)/2.3;train.push([(e.clientX-b.left-b.width/2)/s,-(e.clientY-b.top-b.height/2)/s,$('cls1').checked?1:0]);draw();if(net.t<4000)setPlay(true)};
+
+// Регрессия
+const r1=rng(5),flats=Array.from({length:26},()=>{const x=28+r1()*76;return[x,1.6+.165*x+gauss(r1)*1.5]});
+const mx=flats.reduce((s,p)=>s+p[0],0)/26,sx=Math.sqrt(flats.reduce((s,p)=>s+(p[0]-mx)**2,0)/26);let W=.03,B=11,anim=0,steps=0;
+const rmse=(w,b)=>Math.sqrt(flats.reduce((s,p)=>s+(w*p[0]+b-p[1])**2,0)/26);
+const my=flats.reduce((s,p)=>s+p[1],0)/26,bw=flats.reduce((s,p)=>s+(p[0]-mx)*(p[1]-my),0)/26/sx**2,best=rmse(bw,my-bw*mx);
+function reg(){const s=$('reg'),w=s.clientWidth||600,h=400,L=34,D=48,X=x=>L+(x-20)/90*(w-L-8),Y=y=>h-D-y/24*(h-D-26);let o='';
+ for(let y=0;y<=20;y+=5)o+=`<line x1="${L}" x2="${w}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(y)+5}" text-anchor="end">${y}</text>`;
+ for(let x=20;x<=100;x+=20)o+=`<text x="${X(x)}" y="${h-D+22}" text-anchor="middle">${x}</text>`;
+ o+=`<text x="0" y="14">Цена, млн ₽</text><text x="${w}" y="${h-4}" text-anchor="end">Площадь, м²</text><clipPath id="cp"><rect x="${L}" y="20" width="${w-L}" height="${h-D-20}"/></clipPath><g clip-path="url(#cp)">`;
+ for(const p of flats)o+=`<line x1="${X(p[0])}" x2="${X(p[0])}" y1="${Y(p[1])}" y2="${Y(W*p[0]+B)}" stroke="#ff3b2e" stroke-width="3"/>`;
+ o+=`<line x1="${X(20)}" x2="${X(110)}" y1="${Y(W*20+B)}" y2="${Y(W*110+B)}" stroke="var(--ink)" stroke-width="3"/></g>`;
+ for(const p of flats)o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"><title>${fmt(p[0])} м², ${fmt(p[1],1)} млн ₽</title></circle>`;
+ s.innerHTML=o;$('wv').textContent=fmt(W,3);$('bv').textContent=fmt(B,2);const e=rmse(W,B);$('rm').textContent=fmt(e,2)+' млн ₽';
+ $('rmsg').textContent=e<best+.005?`Минимум найден${steps?`, шагов: ${steps}`:''}. Лучшей прямой для этих данных нет.`:(steps?`Шагов сделано: ${steps}.`:'Красные отрезки — ошибки. Сделайте их короче.')}
+function step(){let a=W*sx,c=B+W*mx,ga=0,gc=0;for(const p of flats){const z=(p[0]-mx)/sx,e=a*z+c-p[1];ga+=e*z;gc+=e}a-=.12*ga/26;c-=.12*gc/26;W=a/sx;B=c-W*mx;steps++;$('w').value=W;$('b').value=B;reg()}
+const stop=()=>{clearInterval(anim);anim=0};
+$('one').onclick=()=>{stop();step()};$('gd').onclick=()=>{stop();if(still){while(rmse(W,B)>best+.004)step();return}anim=setInterval(()=>{if(rmse(W,B)<=best+.004)return stop();step()},70)};
+for(const i of['w','b'])$(i).oninput=()=>{stop();steps=0;W=+$('w').value;B=+$('b').value;reg()};
+
+// Три алгоритма
+let aTr,aTe,models=[];
+const logit=d=>{let a=0,b=0,c=0;for(let i=0;i<500;i++){let x=0,y=0,z=0;for(const p of d){const e=1/(1+Math.exp(-(a*p[0]+b*p[1]+c)))-p[2];x+=e*p[0];y+=e*p[1];z+=e}a-=3*x/d.length;b-=3*y/d.length;c-=3*z/d.length}return(x,y)=>1/(1+Math.exp(-(a*x+b*y+c)))};
+const knn=(d,k)=>{const D=new Float64Array(k),L=new Int8Array(k);return(x,y)=>{let n=0;for(const p of d){const q=(p[0]-x)**2+(p[1]-y)**2;if(n<k||q<D[n-1]){let i=n<k?n++:k-1;while(i&&D[i-1]>q){D[i]=D[i-1];L[i]=L[i-1];i--}D[i]=q;L[i]=p[2]}}let s=0;for(let i=0;i<k;i++)s+=L[i];return s/k}};
+const tree=(d,m)=>{const n=d.length,s=d.reduce((a,p)=>a+p[2],0);if(!m||!s||s===n)return()=>s/n;let bst=1/0,ax=0,cut=0;for(let f=0;f<2;f++){const o=[...d].sort((p,q)=>p[f]-q[f]);let l=0;for(let i=1;i<n;i++){l+=o[i-1][2];if(o[i][f]===o[i-1][f])continue;const r=s-l,g=l*(i-l)/i+r*(n-i-r)/(n-i);if(g<bst){bst=g;ax=f;cut=(o[i][f]+o[i-1][f])/2}}}if(bst===1/0)return()=>s/n;const A=tree(d.filter(p=>p[ax]<cut),m-1),Z=tree(d.filter(p=>p[ax]>=cut),m-1);return(x,y)=>(ax?y:x)<cut?A(x,y):Z(x,y)};
+const show=i=>{paint($('c'+i),models[i],aTr,4,true,2);$('r'+i).innerHTML=[['Обучение',aTr],['Новые',aTe]].map(([n,d])=>{const v=acc(models[i],d);return`<div class="bar"><span>${n}</span><i style="--w:${v*100}%"></i><b>${pct(v)}</b></div>`}).join('')};
+const mk=[()=>logit(aTr),()=>knn(aTr,+$('k').value),()=>tree(aTr,+$('depth').value)];
+const refit=i=>{models[i]=mk[i]();show(i)};
+function algos(){const z=+$('noise').value;$('nov').textContent=z+' %';aTr=make('moons',120,z/160,21);aTe=make('moons',400,z/160,77);[0,1,2].forEach(refit)}
+$('noise').oninput=algos;const kd=()=>{$('kv').textContent=$('k').value;$('dv').textContent=$('depth').value};kd();
+$('k').oninput=()=>{kd();refit(1)};$('depth').oninput=()=>{kd();refit(2)};
+
+// Порог
+const r2=rng(12),mails=Array.from({length:80},(_,i)=>{const s=+(i<30);return[Math.max(.02,Math.min(.98,(s?.68:.3)+gauss(r2)*.17)),s]});
+function spam(){const t=+$('thr').value/100,s=$('spam'),w=s.clientWidth||600,h=300,base=h-30,X=v=>10+v*(w-20),n=20,col=Array(n).fill(0),R=Math.min(7,(w-20)/n/2-1);let o=`<rect x="${X(t)}" y="24" width="${w-X(t)}" height="${base-24}" fill="var(--mint)"/><line x1="0" x2="${w}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ for(const m of[...mails].sort((a,b)=>b[1]-a[1])){const c=Math.min(n-1,Math.floor(m[0]*n)),x=X((c+.5)/n),y=base-R-3-col[c]++*(2*R+3);o+=`<circle cx="${x}" cy="${y}" r="${R}" fill="var(${m[1]?'--ink':'--bg'})" stroke="var(--ink)" stroke-width="1.8"><title>Оценка ${fmt(m[0],2)}: ${m[1]?'спам':'нужное письмо'}</title></circle>`}
+ const right=t<.6;o+=`<line x1="${X(t)}" x2="${X(t)}" y1="0" y2="${base}" stroke="var(--ink)" stroke-width="3"/><text x="${X(t)+(right?10:-10)}" y="15" text-anchor="${right?'start':'end'}">Отправим в спам →</text><text x="10" y="${h-6}">0 — точно нужное</text><text x="${w-10}" y="${h-6}" text-anchor="end">точно спам — 1</text>`;s.innerHTML=o;
+ let tp=0,fp=0,fn=0,tn=0;for(const m of mails)m[0]>=t?(m[1]?tp++:fp++):(m[1]?fn++:tn++);const p=tp+fp?tp/(tp+fp):null,r=tp/(tp+fn);
+ $('tv').textContent=fmt(t,2);$('cm').innerHTML=[[tp,'спам пойман',1],[fp,'нужных писем потеряно'],[fn,'спама пропущено'],[tn,'нужных писем доставлено',1]].map(c=>`<div class="${c[2]?'ok':''}"><span class="num">${c[0]}</span>${c[1]}</div>`).join('');
+ $('pr').textContent=p===null?'–':pct(p);$('rc').textContent=pct(r);$('f1').textContent=p===null||!tp?'–':fmt(2*p*r/(p+r),2)}
+$('thr').oninput=spam;
+
+algos();reg();spam();
+const redraw=()=>{colors();draw();inside();[0,1,2].forEach(show);reg();spam()};
+let lastW=innerWidth;const ro=new ResizeObserver(()=>{if(document.body.clientWidth!==lastW){lastW=document.body.clientWidth;redraw()}});ro.observe(document.body);
+addEventListener('course:view',redraw);
+const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',redraw);
+}
+</script>
+<button class="main" id="sndon" hidden>Включить музыку</button>
+<canvas id="rain" aria-hidden="true"></canvas>
+<script src="rain.js"></script><script src="glitch.js"></script><script src="sound.js"></script><script src="cheats.js"></script><script src="wiki.js"></script><script src="book.js"></script><script src="course.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
