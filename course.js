@@ -95,20 +95,26 @@ function tabs(bar,nav,names,panels,onshow){
  bar.innerHTML=names.map((t,i)=>`<button data-go="${i}">${t}</button>`).join('');
  bar.onclick=nav.onclick=e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go,true)};show(0);
 }
+// Вкладка «Эксперт»: вывод формул, код с настоящим результатом, вопросы уровня собеседования (expert-*.js)
+const expert=(id,x)=>`<div class="text" data-t="4"><p class="flab">Необязательная часть для тех, кто хочет знать тему глубоко. При первом прохождении её можно пропустить.</p>${x.a}</div>
+<div class="wide xpc" data-t="4"><h2>Проверяем кодом</h2>${editor('xp',S.code[id+'-xp']||x.code,'Запустить')}<div id="xp-res"><p class="flab">Что получается:</p><pre class="out fres"><div class="tx">${esc(EXPERT_OUT[id])}</div></pre></div></div>
+<div class="text" data-t="4"><h2>Разбираем результат</h2>${x.b}<h2>Вопросы экспертного уровня</h2><p>Сначала ответьте вслух сами, потом откройте ответ.</p>${x.iq.map(([q,a])=>`<details class="xq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 function lesson(n){
- const l=LESSONS[n],next=LESSONS[n+1],prev=LESSONS[n-1];S.last=l.id;save();
+ const l=LESSONS[n],xp=EXPERT[l.id],next=LESSONS[n+1],prev=LESSONS[n-1];S.last=l.id;save();
  $('lh').innerHTML=`<p style="font-size:16px">Урок ${n+1} из ${LESSONS.length} · ${LEVELS[MODULES[l.m].level-1][0]} · ${MODULES[l.m].name}</p><h1>${l.t}</h1><p>${l.goal}</p><div class="tabs" id="ltabs" role="group" aria-label="Части урока"></div>`;
  $('lb').innerHTML=`<div class="text" data-t="0">${window.lessonVideos?lessonVideos(l.id):''}<div class="simple"><b>Простыми словами</b>${l.s}</div>${l.body}</div><div class="text" data-t="1"><h2>Разбор по шагам</h2>${l.dig}<h2>Типичные ошибки</h2><ul>${l.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="sum"><h3>Конспект</h3><ul>${l.sum.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
  $('practice').innerHTML=`<div class="wide" data-t="2"><h2>Пример</h2><p>${l.ex.q}</p>${editor('ex',S.code[l.id+'-ex']||l.ex.code,'Запустить')}<small><span id="pyst" role="status"></span> Ctrl + Enter тоже запускает код.</small></div>
 <div class="wide" data-t="2"><h2>Задание</h2><p>${l.task.q}</p>${editor('task',S.code[l.id+'-task']||l.task.start,'Проверить')}<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Показать решение</summary><pre>${esc(l.task.sol)}</pre></details>${(a=>a.length?`<p>Челленджи по этой теме: ${a.map(c=>`<a href="#${c.h}">${c.t}</a>`).join(', ')}</p>`:'')([...MISSIONS.filter(m=>m.les===l.id).map(m=>({t:'миссия «'+m.t+'»',h:'mission-'+m.id})),...GAMES.filter(g=>g.les===l.id).map(g=>({t:'игра «'+g.t+'»',h:'game-'+g.id})),...CHALLENGES.filter(c=>c.les===l.id).map(c=>({t:c.t,h:'challenge-'+c.id}))])}</div>
 <div class="wide refs" data-t="3"><h2>Справочник урока</h2><p>Слева код, под ним его настоящий результат, рядом пояснение. Рамкой выделены исходные данные. Строки без результата даны для справки: это термины и код, который здесь не запускается.</p>${refs(l.id)}</div>
-<div class="wide" data-t="4"><h2>Самостоятельно</h2><p>${l.hw}</p></div>
-<div class="wide" data-t="4"><h2>Вопросы</h2><div id="quiz">${l.quiz.map((q,i)=>`<fieldset><legend>${q[0]}</legend>${[0,1,2].map(k=>(k+n+i*2)%3).map(j=>[q[1][j],j]).map(([a,j])=>`<label class="check"><input type="radio" name="q${i}" id="q-${l.id}-${i}-${j}"${S.quiz[l.id+i]===j?' checked':''}><span>${a}</span></label>`).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</div></div>
+${expert(l.id,xp)}
+<div class="wide" data-t="5"><h2>Самостоятельно</h2><p>${l.hw}</p></div>
+<div class="wide" data-t="5"><h2>Вопросы</h2><div id="quiz">${l.quiz.map((q,i)=>`<fieldset><legend>${q[0]}</legend>${[0,1,2].map(k=>(k+n+i*2)%3).map(j=>[q[1][j],j]).map(([a,j])=>`<label class="check"><input type="radio" name="q${i}" id="q-${l.id}-${i}-${j}"${S.quiz[l.id+i]===j?' checked':''}><span>${a}</span></label>`).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</div></div>
 <div class="wide" id="lnav"><div class="nav2 tb1"></div><div class="nav2 tb2">${prev?`<a class="btn" href="#lesson-${prev.id}">Назад: ${prev.t}</a>`:'<a class="btn" href="#program">К программе</a>'}<button class="main" id="fin">${next?'Завершить урок и дальше':'Завершить курс'}</button></div></div>`;
  const dm=[...$('demos').children].filter(x=>(l.demo||[]).includes(x.id));
- tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Справочник','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
- need=[l.ex.code,l.task.start,l.task.sol].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
+ tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Справочник','Эксперт','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
+ need=[l.ex.code,l.task.start,l.task.sol,xp.code].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
  wire('ex',l.id+'-ex',l.ex.code,'','Запустить');
+ wire('xp',l.id+'-xp',xp.code,'','Запустить');$('xp-run').addEventListener('click',()=>$('xp-res').hidden=true);
  wire('task',l.id+'-task',l.task.start,l.task.check,'Проверить',k=>{if(k==='ok'){S.task[l.id]=1;save()}});
  const mark=()=>[...$('quiz').children].forEach((f,i)=>{const c=S.quiz[l.id+i],q=l.quiz[i];f.querySelectorAll('label').forEach(x=>{const j=+x.firstChild.id.slice(-1);x.className='check'+(j===c?(j===q[2]?' right':' wrong'):'')});f.querySelector('.why').textContent=c==null?'':c===q[2]?'Верно. '+q[3]:'Неверно. Подумайте ещё и выберите другой вариант.'});mark();
  $('quiz').onchange=e=>{const[i,j]=e.target.id.split('-').slice(-2).map(Number);S.quiz[l.id+i]=j;save();mark();sound(j===l.quiz[i][2]?'ok':'no')};
@@ -226,8 +232,9 @@ function sketch(M,st,exec,say,done){
 const SETS={
 full:{parts:FULL,code:FULL_CODE,out:FULL_OUT,pic:FULL_PIC,end:FULL_END,name:'Полный урок: модели машинного обучения',h:'Машинное обучение от первой идеи до готовой программы',p:'Весь путь на одном примере: фитнес-клуб хочет знать, кто из клиентов скоро уйдёт. Каждый код можно запустить и поправить прямо здесь. Из Python достаточно знать переменные, списки и функции.'},
 pro:{parts:PRO,code:PRO_CODE,out:PRO_OUT,pic:PRO_PIC,end:PRO_END,name:'Для профи',h:'То, что отличает специалиста',p:'Алгоритмы с нуля, математика за ними, доверительные интервалы, причинность и работа моделей под нагрузкой. Нужны уверенный Python с NumPy, линейная алгебра, производные и статистика, а также опыт обучения моделей. Каждый пример самостоятельный: копируйте его к себе целиком.'}};
+K_OUT.kx=KX_OUT;
 for(const[k,T]of Object.entries(KURS))SETS[k]={...T,code:Object.fromEntries(T.parts.map(p=>[p.id,p.code])),out:K_OUT[k],pic:K_PIC[k]||{}};
-const ORDER=['kpy','knp','kpd','ksql','kla','kma','kps','full','knn','kllm','kapp','keng','pro'];
+const ORDER=['kpy','knp','kpd','ksql','kla','kma','kps','full','knn','kllm','kapp','keng','pro','kx'];
 // Какой полный урок относится к разделу программы (по номеру раздела)
 const MODSET=['kpy','knp','kpd','ksql','kla','kma','kps','full','full','full','full','full','knn','kllm','kapp','keng','keng'];
 const NEED={kpy:'import math',knp:'import numpy',kpd:'import pandas\nimport matplotlib.pyplot',ksql:'import sqlite3, pandas'};
@@ -240,7 +247,7 @@ function fullBar(){
  if($('f-n')){$('f-n').textContent=`${n} из ${T.parts.length}`;$('f-bar').style.width=n/T.parts.length*100+'%'}
  T.parts.forEach(p=>{const d=fDone(p),a=$('ft-'+p.id),b=$('fs-'+p.id);if(a)a.textContent=d?'Пройдена':'';if(b)b.textContent=d?'Часть пройдена':''});
 }
-const fEnd=k=>k==='pro'?'Вопросы с собеседований и что читать':'Шпаргалка и что дальше';
+const fEnd=k=>k==='pro'?'Вопросы с собеседований и что читать':k==='kx'?'Как закрепить и что читать':'Шпаргалка и что дальше';
 function allFull(){
  $('fullp').innerHTML=`<header class="band mint fh"><h1>Полные уроки по всем темам</h1><p>По одному большому уроку на каждый раздел курса. В каждой теме теория простыми словами, код с настоящим результатом, типичные ошибки, вопросы и почти везде задание с проверкой. Идите по порядку или начните с нужного.</p></header>
 <section class="band"><ol class="allf">${ORDER.map(k=>{const T=SETS[k],n=doneOf(k);return `<li><a href="#${k}"><h2>${T.name.replace(/^Полный урок: (.)/,(_,c)=>c.toUpperCase())}</h2><p>${T.h}</p><small>${T.parts.length} тем, пройдено ${n}</small><div class="hp"><i style="width:${n/T.parts.length*100}%"></i></div></a></li>`}).join('')}</ol></section>`;
@@ -252,7 +259,7 @@ function full(set,id){
  if(id==='end'){box.innerHTML=`<header class="band mint fh fs"><p><a href="#${set}">${T.name}</a></p><h1>${fEnd(set)}</h1></header><section class="band"><div class="text">${T.end}</div></section>`;return}
  if(!p){
   const go=P.find(x=>!fDone(x))||P[0],began=P.some(fDone);
-  box.innerHTML=`<header class="band mint fh">${set==='full'||set==='pro'?`<div class="lvsw" role="group" aria-label="Уровень"><a href="#full"${set==='full'?' aria-current="page"':''}>С нуля</a><a href="#pro"${set==='pro'?' aria-current="page"':''}>Для профи</a></div>`:''}<p><a href="#all">Все полные уроки</a></p><h1>${T.h}</h1><p>${T.p}</p>
+  box.innerHTML=`<header class="band mint fh">${['full','pro','kx'].includes(set)?`<div class="lvsw" role="group" aria-label="Уровень"><a href="#full"${set==='full'?' aria-current="page"':''}>С нуля</a><a href="#pro"${set==='pro'?' aria-current="page"':''}>Для профи</a><a href="#kx"${set==='kx'?' aria-current="page"':''}>Эксперт</a></div>`:''}<p><a href="#all">Все полные уроки</a></p><h1>${T.h}</h1><p>${T.p}</p>
 <div class="fprog"><span>Пройдено частей: <b id="f-n"></b></span><div class="hp"><i id="f-bar"></i></div></div><div class="row"><a class="btn main" href="#${set}-${go.id}">${began?'Продолжить':'Начать'}: ${go.t}</a></div></header>
 <section class="band"><nav class="ftoc" aria-label="Содержание урока"><h2>Содержание</h2><ol>${P.map((x,k)=>`<li><a href="#${set}-${x.id}"><b>${k+1}</b><span>${x.t}</span><em id="ft-${x.id}"></em></a></li>`).join('')}<li><a href="#${set}-end"><b>+</b><span>${fEnd(set)}</span></a></li></ol></nav></section>`;
   fullBar();prepare();return;
