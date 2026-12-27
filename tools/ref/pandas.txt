@@ -1,0 +1,269 @@
+@ pd-tables
+# Создать таблицу или столбец: все способы
+pd.DataFrame({"a": [1, 2], "b": ["x", "y"]}), pd.DataFrame([[1, 2], [3, 4]], columns=["a", "b"], index=["i", "j"]) :: Из словаря столбцов; из списка строк с именами
+pd.DataFrame([{"a": 1}, {"a": 2, "b": 3}]) :: Из списка словарей (так приходит JSON). Чего нет — станет NaN
+pd.DataFrame.from_dict({"i": [1, 2], "j": [3, 4]}, orient="index", columns=["a", "b"]) :: Ключи словаря — строки, а не столбцы
+pd.DataFrame.from_records([(1, "x"), (2, "y")], columns=["n", "s"]) :: Из кортежей, например из ответа базы
+pd.Series([1, 2], index=["a", "b"], name="n"), pd.Series({"x": 5}) :: Столбец с метками и именем; из словаря
+pd.Series([1, 2]).to_frame("n"), pd.DataFrame({"a": [1, 2]})["a"].to_list() :: Столбец в таблицу и в список Python
+pd.array([1, None], dtype="Int64"), pd.NA, pd.NaT :: Массив с настоящими пропусками; значок пропуска; пропуск для дат
+# Сведения о таблице
+! df = pd.DataFrame({"город": ["Омск", "Пермь", "Омск"], "n": [1, 2, 3], "x": [0.5, None, 2.5]})
+df.shape, df.size, df.ndim, len(df), df.empty :: Строк и столбцов; ячеек; осей; строк; пуста ли
+df.dtypes, df.columns, df.index, df.axes[1].tolist() :: Типы, имена столбцов, метки строк, обе оси списком
+df.info() :: Всё сразу: типы, заполненность, память. Первое, что запускают
+df.describe(), df.describe(include="object") :: Итоги по числам; по тексту
+df.head(2), df.tail(1), df.sample(2, random_state=0) :: Начало, конец, случайные строки
+df.memory_usage(deep=True), df["n"].nbytes, df["n"].hasnans, df["x"].hasnans :: Память по столбцам (deep считает и текст); есть ли пропуски
+df["n"].dtype, df["n"].name, df["n"].array, df.values.shape, df.to_numpy().dtype :: Тип, имя, внутренний массив, все значения одним массивом. Из смешанных столбцов выйдет object
+df.attrs, df.flags.allows_duplicate_labels, df.set_flags(allows_duplicate_labels=False).flags.allows_duplicate_labels :: Свои пометки к таблице; запрет повторов в метках
+list(df.keys()), [n for n, col in df.items()], df["n"].item if False else df["n"].iloc[[0]].item() :: Имена столбцов; перебор столбцов; единственное значение числом
+[(r.город, r.n) for r in df.itertuples()], [i for i, r in df.iterrows()] :: Перебор строк. itertuples в десятки раз быстрее iterrows, а векторный код быстрее обоих
+df.equals(df.copy()), df["n"].is_unique, df["n"].is_monotonic_increasing, df["n"].is_monotonic_decreasing :: Полное равенство (NaN равны); уникальны ли; растёт ли; убывает ли
+df.nunique(), df["город"].unique(), df["город"].value_counts(normalize=True) :: Сколько разных, какие, доли
+df.first_valid_index(), df["x"].last_valid_index() :: Метка первой и последней заполненной строки
+# Чтение: все форматы
+from io import StringIO as S; pd.read_csv(S("a;b\n1,5;x\n2,5;y"), sep=";", decimal=",") :: CSV с нашими разделителями
+from io import StringIO as S; pd.read_csv(S("id,d,v\n007,2026-01-05,-\n008,2026-02-01,3"), dtype={"id": "string"}, parse_dates=["d"], na_values=["-"], usecols=["id", "d", "v"], nrows=2) :: Главные параметры: типы, даты, что считать пропуском, нужные столбцы, сколько строк
+from io import StringIO as S; [len(c) for c in pd.read_csv(S("a\n1\n2\n3"), chunksize=2)] :: По кускам, когда файл больше памяти
+from io import StringIO as S; pd.read_table(S("a\tb\n1\t2")), pd.read_fwf(S("ab  12\ncd  34"), header=None) :: С табуляцией; со столбцами постоянной ширины
+from io import StringIO as S; pd.read_json(S('[{"a": 1}, {"a": 2}]')), pd.json_normalize([{"id": 1, "адрес": {"город": "Омск"}}]) :: JSON; вложенный JSON в плоскую таблицу
+import sqlite3; c = sqlite3.connect(":memory:"); pd.DataFrame({"a": [1, 2]}).to_sql("t", c, index=False); pd.read_sql("SELECT * FROM t WHERE a > ?", c, params=[1]), pd.read_sql_query("SELECT count(*) AS n FROM t", c) :: Записать в базу и прочитать запросом. Значения передают через params, а не вклеивают в строку
+- pd.read_sql_table("t", engine) :: Таблица целиком, нужен SQLAlchemy
+pd.DataFrame({"a": [1]}).to_pickle("t.pkl"); pd.read_pickle("t.pkl") :: Быстрый формат Python. Чужой pickle не открывать: он может выполнить код
+- pd.read_excel("f.xlsx", sheet_name="Лист1"), pd.ExcelFile("f.xlsx").sheet_names :: Excel, нужен openpyxl. ExcelFile открывает файл один раз для многих листов
+- with pd.ExcelWriter("f.xlsx") as w: a.to_excel(w, sheet_name="A"); b.to_excel(w, sheet_name="B") :: Несколько листов в один файл
+- pd.read_parquet("f.parquet", columns=["a"]), pd.read_feather("f.feather"), pd.read_orc("f.orc") :: Быстрые форматы по столбцам, нужен pyarrow. Parquet — выбор по умолчанию вместо CSV: хранит типы и сжат
+- pd.read_html(url)[0], pd.read_xml("f.xml"), pd.read_clipboard() :: Таблицы со страницы сайта; XML; то, что скопировали мышкой из Excel
+- pd.read_hdf("f.h5", "t"), pd.HDFStore("f.h5"), pd.read_stata("f.dta"), pd.read_sas("f.sas7bdat"), pd.read_spss("f.sav"), pd.read_gbq(sql) :: Научный HDF5; файлы программ Stata, SAS, SPSS; BigQuery
+# Запись: все форматы
+! df = pd.DataFrame({"a": [1, 2], "b": ["x", "y"]})
+df.to_csv(index=False), df.to_csv(index=False, sep=";", decimal=",", header=False) :: index=False почти всегда: иначе появится лишний столбец
+df.to_json(orient="records"), df.to_json(orient="records", lines=True), df.to_dict("records"), df.to_dict("list") :: JSON списком, построчно; словари Python
+df.to_string(index=False), df.to_html(index=False)[:36], df.to_records(index=False) :: Текст целиком без сокращений; HTML; структурный массив NumPy
+- df.to_markdown(), df.to_latex(), df.to_clipboard(), df.to_xml() :: Для README, статьи, вставки в Excel, XML. Нужны tabulate, jinja2, lxml
+- df.to_excel("f.xlsx"), df.to_parquet("f.parquet"), df.to_feather("f"), df.to_orc("f"), df.to_hdf("f.h5", key="t"), df.to_stata("f.dta"), df.to_gbq("t"), df.to_xarray() :: Остальные форматы
+- df.style.format("{:.1f}").highlight_max().background_gradient() :: Раскрасить таблицу в блокноте
+# Пропуски: всё
+! s = pd.Series([1, None, None, 4]); df = pd.DataFrame({"a": [1, None], "b": [None, None]})
+s.isna(), s.notna().sum(), pd.isna(None), pd.notna(3), pd.isnull(None), pd.notnull(3), s.isnull().sum(), s.notnull().sum() :: Где пропуски и где заполнено. isnull и notnull — те же функции под старым именем
+s.fillna(0), s.fillna(s.mean()) :: Заполнить числом или средним
+s.ffill(), s.bfill(), s.ffill(limit=1) :: Протянуть предыдущее вперёд, следующее назад, не дальше одного шага
+s.backfill().tolist(), s.pad().tolist() if hasattr(s, "pad") else "" :: Старые имена bfill и ffill
+s.interpolate(), s.interpolate(limit=1) :: По прямой между соседями
+df.dropna(how="all"), df.dropna(axis=1, how="all"), df.dropna(subset=["a"]), df.dropna(thresh=1) :: Убрать полностью пустые; пустые столбцы; пустые в «a»; где меньше одного заполненного
+s.combine_first(pd.Series([9, 9, 9, 9])) :: Дырки одного столбца закрыть значениями другого
+# Типы столбцов
+! s = pd.Series(["1", "2", "x"])
+pd.to_numeric(s, errors="coerce") :: В число, а что не вышло — в NaN. Потом посмотрите, сколько стало пропусков
+pd.to_datetime(["05.01.2026", "31.12.2025"], format="%d.%m.%Y"), pd.to_datetime(["2026-01-05", "мусор"], errors="coerce") :: В даты. Формат указывайте всегда: иначе день и месяц могут поменяться
+pd.to_timedelta(["1 days", "02:30:00"]) :: В длительности
+pd.Series([1.0, None]).astype("Int64"), pd.Series([1, 0]).astype(bool), pd.Series(["a", "b"]).astype("category").dtype :: Целые с пропусками, логический, категория
+pd.Series([1, None, 3]).convert_dtypes().dtype, pd.Series([1, 2], dtype=object).infer_objects().dtype :: Подобрать лучший тип самому
+[str(t()) for t in (pd.Int8Dtype, pd.Int16Dtype, pd.Int32Dtype, pd.Int64Dtype, pd.UInt8Dtype, pd.UInt16Dtype, pd.UInt32Dtype, pd.UInt64Dtype, pd.Float32Dtype, pd.Float64Dtype, pd.BooleanDtype)] :: Типы с поддержкой пропусков. Большая буква в имени отличает их от типов NumPy
+str(pd.StringDtype()), str(pd.CategoricalDtype(["S", "M"], ordered=True)), str(pd.DatetimeTZDtype(tz="UTC")), str(pd.PeriodDtype("M")), str(pd.IntervalDtype("int64")), str(pd.SparseDtype(float)) :: Строки, категории с порядком, даты с поясом, периоды, отрезки, разреженный (почти одни нули)
+- pd.ArrowDtype(pa.string()), pd.read_csv(f, dtype_backend="pyarrow") :: Типы на PyArrow: текст в разы экономнее
+pd.api.types.is_numeric_dtype(pd.Series([1])), pd.api.types.is_string_dtype(pd.Series(["a"])), pd.api.types.is_datetime64_any_dtype(pd.Series([1])) :: Проверить тип в своей функции
+# Повторы
+! df = pd.DataFrame({"a": [1, 1, 2], "b": [5, 5, 6]})
+df.duplicated(), df.duplicated(keep=False).sum(), df.drop_duplicates(), df.drop_duplicates("a", keep="last") :: Кто повтор; все участники повторов; убрать; по столбцу с сохранением последнего
+# Сравнить и объединить две версии
+! a = pd.DataFrame({"x": [1, 2], "y": [3, 4]}); b = pd.DataFrame({"x": [1, 9], "y": [3, 4]})
+a.compare(b) :: Только отличия: self — было, other — стало
+c = a.copy(); c.update(pd.DataFrame({"x": [None, 7]})); c :: Перезаписать на месте всем, что не пусто
+a.combine(b, np.maximum) :: Поэлементно своей функцией из двух таблиц
+a.align(b.iloc[:1])[1] :: Привести к общим меткам
+# Настройки вывода
+pd.get_option("display.max_rows"), pd.set_option("display.max_columns", 50), pd.reset_option("display.max_columns") :: Прочитать, задать, вернуть
+with pd.option_context("display.precision", 2):⏎    print(pd.Series([3.14159])) :: Настройка на время
+pd.set_eng_float_format(accuracy=1); pd.Series([12345.0]).to_string() :: Приставки k, M. Вернуть обычный вид: reset_option("display.float_format")
+- pd.describe_option("display"), pd.show_versions() :: Список настроек с пояснениями; версии всех библиотек для отчёта об ошибке
+@ pd-select
+# Выбор: все способы
+! df = pd.DataFrame({"город": ["Омск", "Пермь", "Казань"], "n": [10, 20, 30], "x": [1.5, 2.5, 3.5]}, index=["a", "b", "c"])
+df["n"], df[["город", "n"]], df.n.sum() :: Столбец (Series), таблица из столбцов. Через точку — только для чтения
+df.loc["a", "n"], df.loc["a":"b", ["n"]], df.loc[df.n > 10, "город"] :: По меткам. Срез по меткам включает конец!
+df.iloc[0, 1], df.iloc[:2, [0]], df.iloc[-1] :: По номерам. Срез по номерам конец не включает
+df.at["a", "n"], df.iat[0, 1] :: Одно число: быстрее loc и iloc
+df.get("нет", "запасное"), df.xs("b") :: Столбец с запасным ответом; строка по метке
+df.query("n > 10 and город != 'Казань'"), df.eval("n * x") :: Условие и формула текстом. Внешняя переменная: @порог
+df[df["город"].isin(["Омск", "Пермь"])], df[df.n.between(10, 20)], df[~(df.n == 20)] :: Из списка; в границах включительно; отрицание. Соединять & и |, каждое условие в скобках
+df.filter(like="го"), df.filter(regex="^n$"), df.select_dtypes("number") :: Столбцы по части имени, по выражению, по типу
+df.take([2, 0]), df.truncate(before="b"), df.squeeze().shape, df[["n"]].squeeze() :: По номерам; обрезать по меткам; таблица из одного столбца в Series
+df.where(df.n > 10), df.mask(df.n > 10, 0) :: where оставляет, где верно; mask заменяет, где верно
+df.pop("x"), list(df.columns) :: Вынуть столбец: вернёт его и удалит из таблицы
+df.nlargest(2, "n"), df.nsmallest(1, "n"), df.n.idxmax(), df.n.idxmin(), df.n.argmax(), df.n.argmin() :: Лучшие строки; метка и номер наибольшего и наименьшего
+# Новые и изменённые столбцы
+! df = pd.DataFrame({"a": [1, 2, 3], "b": [10, 20, 30]})
+df.assign(c=lambda d: d.a + d.b, d=1) :: Новые столбцы без изменения исходной таблицы
+df.insert(1, "c", [7, 8, 9]); df :: Вставить на нужное место
+df.isetitem(0, [5, 5, 5]); df :: Заменить столбец по номеру
+df.loc[df.a > 1, "b"] = 0; df :: Записать по условию. Только через loc: df[df.a > 1]["b"] = 0 изменит копию
+df.a.map({1: "один", 2: "два"}), df.a.map(lambda v: v * 2) :: Замена по словарю (чего нет — NaN) или функцией
+df.apply(lambda c: c.max() - c.min()), df.apply(lambda r: r.a + r.b, axis=1) :: Функция к каждому столбцу или строке. По строкам медленно
+df.map(lambda v: v + 0.5), df.applymap(lambda v: -v).iloc[0].tolist() :: Поэлементно по всей таблице. applymap — старое имя
+df.replace({1: 100}), df.a.replace([1, 2], 0), df.replace({"a": {3: 33}}) :: Замена значений: словарём, списком, только в столбце
+df.a.case_when([(df.a == 1, "мало"), (df.a > 1, "много")]) :: Несколько условий по порядку
+df.pipe(lambda d, k: d * k, 2), df.transform([np.sqrt]).shape, df.transform(lambda c: c / c.sum()) :: Своя функция в цепочке; преобразование с сохранением размера
+df.eval("c = a + b; d = c * 2".replace("; ", "\n")) :: Несколько формул сразу
+# Арифметика с меткой и запасным значением
+! a = pd.Series([1, 2], index=["x", "y"]); b = pd.Series([10, 20], index=["y", "z"])
+a + b, a.add(b, fill_value=0) :: Метки, которых нет в одном из столбцов, дают NaN. fill_value это исправляет
+a.sub(1), a.subtract(1).tolist(), a.mul(2), a.multiply(2).tolist(), a.div(2), a.divide(2).tolist(), a.truediv(2).tolist() :: Минус, умножить, разделить. Длинные имена — синонимы
+a.floordiv(2), a.mod(2), a.pow(2), a.divmod(2)[1] :: Нацело, остаток, степень, частное с остатком
+a.radd(1), a.rsub(10), a.rmul(2).tolist(), a.rdiv(10), a.rtruediv(10).tolist(), a.rfloordiv(10).tolist(), a.rmod(10).tolist(), a.rpow(2), a.rdivmod(10)[0] :: То же, но столбец справа: rsub(10) это 10 − a
+a.eq(1), a.ne(1).tolist(), a.lt(2).tolist(), a.le(2).tolist(), a.gt(1).tolist(), a.ge(1).tolist() :: Сравнения методами: удобно в цепочках
+pd.DataFrame({"p": [1, 2]}).sub(pd.Series([1, 1]), axis=0), pd.DataFrame({"p": [1, 2]}).dot([3]), a @ a :: Вычесть столбец из каждого столбца: axis=0; умножение матриц
+# Итоги: все
+! s = pd.Series([4, 1, 3, 3]); df = pd.DataFrame({"a": [1, 2, 3], "b": [2, 4, 7]})
+s.sum(), s.mean(), s.median(), s.mode().tolist(), s.min(), s.max(), s.count() :: Сумма, среднее, медиана, самое частое, границы, заполненных
+s.std(), s.var(), s.sem(), s.skew(), s.kurt(), s.kurtosis() :: Разброс (делит на n − 1), ошибка среднего, скошенность, тяжесть хвостов
+s.quantile([0.25, 0.75]), s.prod(), s.product(), s.any(), s.all() :: Квантили, произведение, хоть один, все
+s.cumsum().tolist(), s.cumprod().tolist(), s.cummax().tolist(), s.cummin().tolist() :: Накопленные итоги
+s.agg(["min", "max"]), df.agg({"a": "sum", "b": ["min", "max"]}), df.aggregate("mean") :: Несколько итогов; свои для каждого столбца. aggregate то же, что agg
+s.abs().sum(), s.clip(2, 3).tolist(), s.round(1).tolist(), s.rank().tolist(), s.rank(method="dense", ascending=False).tolist() :: Модуль, границы, округление, место; при равенстве — среднее или одинаковое место
+s.diff().tolist(), s.pct_change().round(2).tolist(), s.shift(1, fill_value=0).tolist() :: Разница с предыдущим, доля изменения, сдвиг
+df.corr(), df.a.corr(df.b, method="spearman"), df.cov(), df.corrwith(df.a), s.autocorr() :: Корреляции: все пары; двух столбцов; ковариации; со столбцом-ответом; с собой со сдвигом
+s.factorize(), pd.factorize(["б", "а", "б"], sort=True), s.repeat(2).shape, s.explode().shape, s.searchsorted(3) :: Коды категорий и список значений; повторить; место вставки
+s.info.__name__, s.hist.__name__, df.boxplot.__name__, s.plot.__class__.__name__ :: Сведения и быстрые графики: s.hist(), df.boxplot(), df.plot(kind="bar")
+# Порядок строк и метки
+! df = pd.DataFrame({"a": [2, 1, 2], "b": [5, 6, 4]}, index=["x", "y", "z"])
+df.sort_values(["a", "b"], ascending=[True, False]), df.sort_values("a", key=lambda c: -c, na_position="first") :: По нескольким столбцам; по ключу
+df.sort_index(ascending=False), df.reset_index(names="id"), df.reset_index(drop=True), df.set_index("a") :: По меткам; метки в столбец; выбросить метки; столбец в метки
+df.rename(columns={"a": "А"}, index={"x": "первый"}), df.rename(columns=str.upper), df.add_prefix("f_"), df.add_suffix("_1").columns.tolist() :: Переименовать словарём, функцией, приставкой
+df.set_axis(["p", "q"], axis=1), df.rename_axis("ключ") :: Заменить все имена; имя самой оси
+df.reindex(["y", "w"]), df.reindex(["y", "w"], fill_value=0), df.reindex_like(df.head(1)) :: Нужные метки в нужном порядке, лишние — пустые. Так выравнивают столбцы под модель
+df.drop(columns="a"), df.drop(index=["x"]), df.T, df.transpose().shape, df.swapaxes(0, 1).shape :: Удалить столбцы или строки; повернуть
+df.isin([2, 5]), df.copy().shape, df.sort_values("b", ignore_index=True), s.argsort().tolist() if (s := df.a) is not None else 0 :: Есть ли значения; копия; порядок с новыми номерами
+@ pd-group
+# Группировка: все методы
+! df = pd.DataFrame({"g": ["а", "б", "а", "б", "а"], "x": [1, 5, 3, 7, 8], "y": [2, 4, 6, 9, 5]}); g = df.groupby("g")
+g.size(), g["x"].count(), g.ngroups, g.groups, g.indices :: Строк в группе; заполненных; сколько групп; какие метки и номера
+g.sum(), g.mean(), g.median(), g.min(), g.max(), g.prod() :: Главные итоги
+g["x"].std(), g["x"].var(), g["x"].sem(), g["x"].skew(), g["x"].quantile(0.5), g["x"].nunique() :: Разброс, скошенность, квантиль, сколько разных
+g.first(), g.last(), g.nth(0), g.head(1), g.tail(1), g.sample(1, random_state=0) :: Первое заполненное; последнее; строка по номеру; первые и последние строки; случайные
+g["x"].idxmax(), df.loc[g["x"].idxmax()], g["x"].idxmin() :: Метка лучшей строки и сама строка: «лучший заказ каждого клиента»
+g["x"].nlargest(1), g["x"].nsmallest(1), g["x"].unique(), g["x"].value_counts() :: Топ в группе; различные; частоты
+g.any(), g.all(), g["x"].describe() :: Логические; описание
+g.agg({"x": "sum", "y": ["min", "max"]}), g.aggregate(доход=("x", "sum"), пик=("y", "max")), g.agg(k=pd.NamedAgg("x", "max")) :: Разные итоги; с именами; через NamedAgg
+g["x"].agg(lambda s: s.max() - s.min()) :: Своя функция. Готовые имена строкой быстрее
+g["x"].transform("mean"), df.x - g["x"].transform("mean") :: Итог группы в каждой строке: отклонение от своей группы
+g.filter(lambda d: len(d) > 2), g.apply(lambda d: d.x.sum() / d.y.sum(), include_groups=False) :: Оставить группы по условию; любой расчёт над куском
+g["x"].cumsum().tolist(), g["x"].cumprod().tolist(), g["x"].cummax().tolist(), g["x"].cummin().tolist(), g.cumcount().tolist() :: Накопленные внутри группы; номер строки в группе
+g["x"].shift(1), g["x"].diff().tolist(), g["x"].pct_change().round(2).tolist(), g["x"].rank().tolist(), g.ngroup().tolist() :: Предыдущее в группе, разница, доля, место, номер самой группы
+g["x"].fillna(0).tolist(), g["x"].ffill().tolist(), g["x"].bfill().tolist() :: Пропуски внутри группы
+g["x"].rolling(2).mean(), g["x"].expanding().sum(), g["x"].ewm(alpha=0.5).mean() :: Окна внутри группы
+g[["x", "y"]].corr(), g["x"].corr(df.y), g[["x", "y"]].cov().shape, g[["x"]].corrwith(df.y).shape :: Связи внутри групп
+g["x"].ohlc(), g["x"].take([0]).tolist(), g["x"].pipe(lambda k: k.max() - k.min()) :: Открытие — максимум — минимум — закрытие; по номеру; своя функция от всей группировки
+g.get_group("а"), [(k, len(d)) for k, d in g], g.grouper.names if hasattr(g, "grouper") else "", g.ndim, g.dtypes.shape, g.level :: Одна группа; перебор групп; служебные свойства
+df.groupby("g", as_index=False).x.sum(), df.groupby("g", sort=False).size(), df.groupby(["g", df.x > 4]).size() :: Ключ столбцом; порядок появления; по выражению
+d = pd.DataFrame({"t": pd.date_range("2026-01-01", periods=4, freq="20D"), "v": [1, 2, 3, 4]}); d.groupby(pd.Grouper(key="t", freq="MS")).v.sum(), d.set_index("t").groupby(level=0).size().shape :: По месяцам прямо в groupby; по уровню меток
+c = pd.Series(["a"]).astype(pd.CategoricalDtype(["a", "b"])); pd.DataFrame({"c": c, "v": [1]}).groupby("c", observed=False).v.sum() :: Категории: показать и пустые группы
+- g.plot(), g.hist(), g.boxplot(), g.resample("D"), g.tshift :: Графики по группам; пересчёт времени внутри групп
+# Соединение: все виды
+! a = pd.DataFrame({"k": [1, 2, 3], "x": ["a", "b", "c"]}); b = pd.DataFrame({"k": [2, 3, 4], "y": [20, 30, 40]})
+pd.merge(a, b, on="k"), a.merge(b, how="left"), a.merge(b, how="right"), a.merge(b, how="outer") :: Общие; все слева; все справа; все
+a.merge(b, how="outer", indicator=True).query("_merge == 'left_only'").k.tolist() :: Антисоединение: кого нет во второй таблице
+a.merge(b, how="cross").shape, a.merge(b, left_on="k", right_on="k", suffixes=("_л", "_п"), validate="1:1").shape :: Все пары; разные имена ключей, окончания, проверка «один к одному»
+a.set_index("k").join(b.set_index("k")), a.join(b, lsuffix="_a").shape :: По меткам, по умолчанию left
+pd.concat([a, a], ignore_index=True).shape, pd.concat([a, b], axis=1), pd.concat({"янв": a, "фев": a}).index.nlevels :: Друг под другом; рядом по меткам; с пометкой, откуда строки
+q = pd.DataFrame({"t": [1, 5, 10], "цена": [100, 110, 120]}); z = pd.DataFrame({"t": [4, 11]}); pd.merge_asof(z, q, on="t"), pd.merge_asof(z, q, on="t", direction="nearest", tolerance=1) :: Ближайшая запись не позже: цена на момент сделки. Обе таблицы должны быть упорядочены
+pd.merge_ordered(a, b, on="k", fill_method="ffill") :: Упорядоченное соединение рядов с протяжкой
+@ pd-text
+# Текст: все методы .str
+! s = pd.Series([" Анна Иванова ", "пётр, 25", None])
+s.str.strip(), s.str.lstrip().tolist(), s.str.rstrip().tolist(), s.str.len() :: Пробелы по краям, слева, справа; длина. Пропуски остаются пропусками
+s.str.lower().tolist(), s.str.upper().tolist(), s.str.title().tolist(), s.str.capitalize().tolist(), s.str.swapcase().tolist(), s.str.casefold().tolist() :: Регистр: строчные, прописные, Каждое Слово, Первая, наоборот, для сравнения без регистра
+s.str.contains("ан", case=False, na=False).tolist(), s.str.startswith("п").tolist(), s.str.endswith("5").tolist() :: Есть ли кусок. na=False обязателен, если это условие отбора
+s.str.match(r"\w+").tolist(), s.str.fullmatch(r".*\d").tolist(), s.str.count("а").tolist() :: Выражение с начала строки; вся строка целиком; сколько раз
+s.str.find("а").tolist(), s.str.rfind("а").tolist(), pd.Series(["кот"]).str.index("о").tolist(), pd.Series(["кок"]).str.rindex("к").tolist() :: Номер первого и последнего вхождения; index при отсутствии даёт ошибку, find даёт −1
+s.str.replace("а", "*"), s.str.replace(r"\d+", "N", regex=True).tolist() :: Замена текста; по регулярному выражению
+s.str.split(","), s.str.split(",", expand=True), s.str.rsplit(" ", n=1).tolist() :: Разбить в списки; сразу в столбцы; справа, не больше одного раза
+s.str.partition(","), s.str.rpartition(" ").shape :: На три части: до, разделитель, после
+s.str.extract(r"(?P<имя>\w+), (?P<возраст>\d+)"), pd.Series(["a1b2"]).str.extractall(r"([a-z])(\d)"), pd.Series(["a1b2"]).str.findall(r"\d") :: Вытащить части в столбцы; все совпадения; списком
+s.str[1:4].tolist(), s.str.slice(0, 3).tolist(), pd.Series(["кот"]).str.slice_replace(0, 1, "р").tolist(), pd.Series([["а", "б"]]).str.get(1).tolist() :: Кусок строки; замена куска; элемент списка
+pd.Series(["7"]).str.zfill(3).tolist(), pd.Series(["7"]).str.pad(3, side="both", fillchar="*").tolist(), pd.Series(["7"]).str.center(3, "-").tolist(), pd.Series(["7"]).str.ljust(3, ".").tolist(), pd.Series(["7"]).str.rjust(3, ".").tolist() :: Дополнить нулями и символами до длины
+pd.Series(["a", "b"]).str.cat(sep="-"), pd.Series(["a", "b"]).str.cat(["1", "2"], sep="_").tolist(), pd.Series([["a", "b"]]).str.join("+").tolist(), pd.Series(["а"]).str.repeat(3).tolist() :: Склеить столбец в строку; два столбца; список внутри ячейки; повторить
+pd.Series(["тел: 5"]).str.removeprefix("тел: ").tolist(), pd.Series(["5 руб"]).str.removesuffix(" руб").tolist() :: Убрать точное начало и конец. strip убирает набор символов, это другое
+pd.Series(["а|б", "б"]).str.get_dummies("|") :: Список меток через разделитель в столбцы 0/1
+pd.Series(["длинный текст"]).str.wrap(8).tolist(), pd.Series(["ёж"]).str.normalize("NFC").tolist(), pd.Series(["ёж"]).str.translate(str.maketrans("ё", "е")).tolist() :: Перенос строк; единая запись букв; замена символов по таблице
+pd.Series(["кот"]).str.encode("utf-8").str.len().tolist(), pd.Series([b"\xd0\xba"]).str.decode("utf-8").tolist() :: В байты и обратно
+t = pd.Series(["12", "аб", "a1", " "]); t.str.isdigit().tolist(), t.str.isdecimal().tolist(), t.str.isnumeric().tolist(), t.str.isalpha().tolist(), t.str.isalnum().tolist(), t.str.isspace().tolist() :: Только цифры (три строгости), буквы, буквы и цифры, пробелы
+t = pd.Series(["Кот", "КОТ", "кот"]); t.str.istitle().tolist(), t.str.isupper().tolist(), t.str.islower().tolist() :: Проверка регистра
+# Даты: все свойства .dt
+! d = pd.Series(pd.to_datetime(["2026-03-31 14:05:30", "2024-02-29 00:00:00"]))
+d.dt.year.tolist(), d.dt.quarter.tolist(), d.dt.month.tolist(), d.dt.day.tolist(), d.dt.hour.tolist(), d.dt.minute.tolist(), d.dt.second.tolist() :: Части даты
+d.dt.microsecond.tolist(), d.dt.nanosecond.tolist(), d.dt.date.tolist(), d.dt.time.tolist(), d.dt.timetz.tolist() :: Доли секунды; только дата; только время
+d.dt.dayofweek.tolist(), d.dt.weekday.tolist(), d.dt.day_of_week.tolist(), d.dt.day_name().tolist(), d.dt.month_name().tolist() :: Понедельник — 0. Первые три одинаковы. Названия: day_name(locale="ru_RU"), если язык установлен
+d.dt.dayofyear.tolist(), d.dt.day_of_year.tolist(), d.dt.isocalendar(), d.dt.days_in_month.tolist(), d.dt.daysinmonth.tolist(), d.dt.is_leap_year.tolist() :: День года; год, неделя и день по ISO; дней в месяце; високосный ли
+d.dt.is_month_start.tolist(), d.dt.is_month_end.tolist(), d.dt.is_quarter_start.tolist(), d.dt.is_quarter_end.tolist(), d.dt.is_year_start.tolist(), d.dt.is_year_end.tolist() :: Начало и конец месяца, квартала, года
+d.dt.floor("h").tolist(), d.dt.ceil("D").tolist(), d.dt.round("min").tolist(), d.dt.normalize().tolist() :: Округлить вниз, вверх, до ближайшего; убрать время
+d.dt.strftime("%d.%m.%Y %H:%M").tolist(), d.dt.to_period("M").tolist(), d.dt.unit, d.dt.as_unit("s").dtype :: В текст; в месяц; точность хранения
+d.dt.tz_localize("Europe/Moscow").dt.tz_convert("UTC").tolist(), d.dt.tz, d.dt.freq, len(d.dt.to_pydatetime()) :: Назначить пояс и перевести в другой. localize не меняет часы на циферблате, convert меняет
+p = d.dt.to_period("M"); p.dt.start_time.tolist(), p.dt.end_time.dt.day.tolist(), p.dt.to_timestamp().tolist(), p.dt.asfreq("Y").tolist(), p.dt.qyear.tolist() :: Начало и конец периода, обратно в дату, другая частота, финансовый год
+t = pd.Series(pd.to_timedelta(["1 days 02:00:00", "3h"])); t.dt.days.tolist(), t.dt.seconds.tolist(), t.dt.total_seconds().tolist(), t.dt.microseconds.tolist(), t.dt.nanoseconds.tolist(), t.dt.components.hours.tolist(), len(t.dt.to_pytimedelta()) :: Длительность: seconds — остаток после дней, total_seconds — всё целиком. Их часто путают
+# Диапазоны и сдвиги дат
+pd.date_range("2026-01-01", periods=3, freq="D"), pd.date_range("2026-01-01", "2026-04-01", freq="MS"), pd.bdate_range("2026-01-02", periods=3) :: По дням, по началам месяцев, по рабочим дням
+pd.period_range("2026-01", periods=3, freq="M"), pd.timedelta_range("0h", periods=3, freq="6h"), pd.interval_range(0, 6, freq=2) :: Периоды, длительности, отрезки
+t = pd.Timestamp("2026-01-31"); t + pd.DateOffset(months=1), t + pd.Timedelta(days=30), t + pd.offsets.MonthEnd(1), t + pd.offsets.BDay(1) :: Месяц по календарю, 30 дней, конец месяца, рабочий день
+pd.Period("2026-02").days_in_month, pd.Interval(0, 5, closed="left").overlaps(pd.Interval(4, 9)), 5 in pd.Interval(0, 5, closed="left") :: Период и отрезок как отдельные значения
+pd.infer_freq(pd.date_range("2026-01-01", periods=5, freq="W")), pd.tseries.frequencies.to_offset("2h") :: Угадать частоту; текст в сдвиг
+t = pd.Timestamp("2026-03-31 14:05"); t.day_name(), t.isoformat(), t.timestamp(), t.replace(day=1), t.to_pydatetime(), t.week, t.asm8 :: Одна дата: все те же свойства без .dt
+pd.Timestamp.fromisoformat("2026-03-31"), pd.Timestamp.fromtimestamp(0, tz="UTC"), pd.Timestamp("2026-01-01").to_julian_date(), pd.Timestamp("2026-01-01").to_datetime64(), pd.Timestamp("2026-01-01").isoweekday(), pd.Timestamp("2026-01-01").toordinal() :: Из текста и секунд, другие отсчёты. isoweekday считает понедельник единицей
+- pd.Timestamp.now(), pd.Timestamp.today(), pd.Timestamp.now("UTC") :: Сейчас. Сохраняйте в UTC, показывайте в местном поясе
+z = pd.Timestamp("2026-07-01 12:00", tz="Europe/Berlin"); z.utcoffset(), z.dst(), z.tzname(), z.tzinfo, z.astimezone("UTC") :: Пояс одной даты: сдвиг, летнее время, перевод
+# Категории: .cat
+! c = pd.Series(["M", "S", "M"]).astype(pd.CategoricalDtype(["S", "M", "L"], ordered=True))
+c.cat.categories.tolist(), c.cat.codes.tolist(), c.cat.ordered, c.min(), (c > "S").tolist(), c.sort_values().tolist() :: Список, коды, порядок. С порядком работают сравнения и сортировка по смыслу
+c.cat.add_categories("XL").cat.categories.tolist(), c.cat.remove_categories("L").cat.categories.tolist(), c.cat.remove_unused_categories().cat.categories.tolist() :: Добавить, убрать, убрать неиспользуемые
+c.cat.rename_categories({"S": "малый"}).tolist(), c.cat.reorder_categories(["L", "M", "S"]).min(), c.cat.set_categories(["S", "L"]).tolist() :: Переименовать, новый порядок, задать список заново (лишние станут NaN)
+c.cat.as_unordered().cat.ordered, c.cat.as_ordered().cat.ordered, pd.Categorical(["b", "a"], categories=["a", "b"]).codes, pd.Categorical.from_codes([0, 1], ["нет", "да"]).tolist() :: Снять и вернуть порядок; создать напрямую; из готовых кодов
+@ pd-reshape
+# Широкая и длинная форма: всё
+! w = pd.DataFrame({"id": [1, 2], "янв": [10, 20], "фев": [30, 40]})
+w.melt("id", var_name="месяц", value_name="сумма"), pd.melt(w, id_vars="id").shape :: Из широкой в длинную: удобно для groupby и графиков
+l = w.melt("id", var_name="месяц", value_name="сумма"); l.pivot(index="id", columns="месяц", values="сумма"), pd.pivot(l, index="месяц", columns="id", values="сумма").shape :: Обратно. При повторах пары ошибка: тогда pivot_table
+l = w.melt("id", var_name="м", value_name="v"); l.pivot_table(index="id", columns="м", values="v", aggfunc="sum", margins=True, fill_value=0), pd.pivot_table(l, index="м", values="v").shape :: Сводная с итогом и общей строкой
+pd.crosstab(["а", "а", "б"], ["x", "y", "x"], normalize="index") :: Частоты пар, доли по строкам
+w.set_index("id").stack(future_stack=True), w.set_index("id").stack(future_stack=True).unstack() :: Столбцы в метки и обратно
+pd.wide_to_long(pd.DataFrame({"id": [1], "x2024": [5], "x2025": [6]}), "x", i="id", j="год") :: Имена вида «показатель + год» в длинную форму
+pd.lreshape(pd.DataFrame({"a1": [1], "a2": [2]}), {"a": ["a1", "a2"]}) :: Несколько групп столбцов в длинную форму. Редко, обычно хватает melt
+pd.DataFrame({"id": [1, 2], "теги": [["а", "б"], ["в"]]}).explode("теги") :: Список в ячейке — в отдельные строки
+pd.get_dummies(pd.Series(["а", "б", "а"]), dtype=int), pd.get_dummies(pd.DataFrame({"c": ["а", "б"]}), drop_first=True).shape, pd.from_dummies(pd.DataFrame({"а": [1, 0], "б": [0, 1]})) :: Категории в 0/1 и обратно
+pd.cut([1, 7, 12], [0, 5, 10, 15], labels=["мало", "средне", "много"]).tolist(), pd.qcut([1, 2, 3, 100], 2, labels=["низ", "верх"]).tolist() :: Корзины по границам; с равным числом элементов
+# Метки: Index и MultiIndex
+! i = pd.Index(["a", "b", "c"]); m = pd.MultiIndex.from_product([["а", "б"], [1, 2]], names=["г", "n"]); s = pd.Series([1, 2, 3, 4], index=m)
+i.get_loc("b"), i.get_indexer(["c", "z"]), i.union(["z"]), i.intersection(["a", "z"]), i.difference(["a"]), i.symmetric_difference(["a", "z"]) :: Номер метки; номера списка (−1 — нет); действия со множествами
+i.has_duplicates, i.is_unique, i.identical(i.copy()), i.inferred_type, i.set_names("k").name, i.to_series().tolist(), i.to_frame().shape :: Свойства и переводы
+i.insert(1, "x").tolist(), i.append(pd.Index(["d"])).tolist(), i.delete(0).tolist(), i.slice_locs("a", "b"), i.slice_indexer("b", "c"), i.get_slice_bound("b", "left") :: Правка (возвращает новый) и границы среза
+pd.RangeIndex(3), pd.CategoricalIndex(["a"]).dtype, pd.DatetimeIndex(["2026-01-01"]).dtype, pd.TimedeltaIndex(["1D"]).dtype, pd.PeriodIndex(["2026-01"], freq="M").dtype, pd.IntervalIndex.from_breaks([0, 1, 2]).dtype :: Виды меток
+s, s["а"], s[("б", 2)], s.xs(1, level="n"), s.unstack() :: Метки в два уровня: по первому, по паре, по второму
+s.loc[pd.IndexSlice[:, 2]], s.swaplevel().sort_index().index.tolist(), s.reorder_levels(["n", "г"]).shape, s.droplevel("г").index.tolist() :: Срез по второму уровню; поменять уровни; убрать уровень
+m.nlevels, m.levels[0].tolist(), m.codes[0].tolist(), m.levshape, m.get_level_values("n").tolist(), m.to_flat_index()[0], m.names :: Устройство: уровни и коды
+pd.MultiIndex.from_tuples([("а", 1)]).nlevels, pd.MultiIndex.from_arrays([["а"], [1]]).nlevels, pd.MultiIndex.from_frame(pd.DataFrame({"x": [1], "y": [2]})).names :: Другие способы создать
+m.get_loc("а"), m.get_locs(["а", 2]), m.get_loc_level("а")[1].tolist(), m.is_monotonic_increasing, m.remove_unused_levels().nlevels, m.sortlevel(1)[0].tolist() :: Поиск по уровням; порядок. Срезы требуют упорядоченных меток
+m.set_levels([["X", "Y"], [1, 2]]).tolist()[0], m.set_codes([[0, 0, 1, 1], [1, 0, 1, 0]]).tolist()[0], m.truncate("б").tolist(), m.equal_levels(m), i.reindex(["b"])[0].tolist() :: Замена уровней и кодов, обрезка, сравнение
+t = pd.DataFrame({"g": ["а", "а"], "x": [1, 2]}).groupby("g").agg(["min", "max"]); t.columns = ["_".join(c) for c in t.columns]; t :: Сделать плоские имена после agg: нужно почти всегда
+# Окна: rolling, expanding, ewm целиком
+! s = pd.Series([1.0, 2, 4, 8, 3])
+s.rolling(3).mean().tolist(), s.rolling(3, min_periods=1).mean().round(2).tolist(), s.rolling(3, center=True).mean().round(2).tolist() :: Скользящее среднее; без пустот в начале; окно по центру (заглядывает в будущее!)
+s.rolling(2).sum().tolist(), s.rolling(2).min().tolist(), s.rolling(2).max().tolist(), s.rolling(2).count().tolist(), s.rolling(3).median().tolist() :: Итоги окна
+s.rolling(3).std().round(2).tolist(), s.rolling(3).var().round(2).tolist(), s.rolling(3).sem().round(2).tolist(), s.rolling(3).skew().round(2).tolist(), s.rolling(4).kurt().round(2).tolist() :: Разброс, скошенность, хвосты
+s.rolling(3).quantile(0.5).tolist(), s.rolling(3).rank().tolist(), s.rolling(3).corr(s.shift(1)).round(2).tolist(), s.rolling(3).cov(s).round(2).tolist() :: Квантиль, место последнего в окне, связь двух рядов
+s.rolling(2).agg(["min", "max"]).shape, s.rolling(2).aggregate("sum").tolist(), s.rolling(2).apply(lambda w: w.iloc[-1] - w.iloc[0]).tolist() :: Несколько итогов; своя функция (raw=True быстрее)
+s.shift(1).rolling(2).mean().tolist() :: Признак для прогноза: сначала сдвиг, иначе окно видит сегодняшний ответ
+t = pd.Series([1, 2, 3], index=pd.to_datetime(["2026-01-01", "2026-01-02", "2026-01-09"])); t.rolling("7D").sum().tolist() :: Окно по времени, а не по числу строк
+s.expanding().mean().round(2).tolist(), s.expanding(2).max().tolist() :: Всё от начала до текущей
+s.ewm(alpha=0.5).mean().round(2).tolist(), s.ewm(halflife=1).mean().round(2).tolist(), s.ewm(span=3).std().round(2).tolist(), s.ewm(com=1).var().round(2).tolist() :: Свежие важнее. alpha, halflife, span, com — разные способы задать одно забывание
+s.ewm(alpha=0.5).corr(s).round(2).tolist(), s.ewm(alpha=0.5).cov(s).round(2).tolist(), s.ewm(alpha=0.5).sum().round(2).tolist() :: Связь и сумма с забыванием. Есть ещё online() для потока
+# Время в метках строк
+! s = pd.Series(range(1, 7), index=pd.date_range("2026-01-01 08:00", periods=6, freq="12h"))
+s.resample("D").sum(), s.resample("D").agg(["min", "max"]), s.resample("6h").ffill().shape :: Пересчёт на дни с итогом; чаще, чем было, — с протяжкой
+s.asfreq("6h").isna().sum(), s.asof("2026-01-01 10:00"), s.shift(freq="1D").index[0] :: Сменить частоту (появятся пропуски); последнее известное на момент; сдвинуть сами даты
+s["2026-01-02"], s["2026-01"].shape, s.at_time("08:00").tolist(), s.between_time("07:00", "09:00").shape, s.first("1D").shape, s.last("1D").shape :: Отбор по дню, месяцу, времени суток
+s.tz_localize("UTC").tz_convert("Europe/Moscow").index[0], s.to_period("D").index[0], s.to_period("D").groupby(level=0).sum().to_timestamp().shape :: Пояс; периоды и обратно
+# Быстрые графики
+- df.plot(), df.plot.line(), df.plot.bar(), df.plot.barh(), df.plot.hist(), df.plot.box(), df.plot.kde(), df.plot.area(), df.plot.pie(y="a"), df.plot.scatter("a", "b"), df.plot.hexbin("a", "b") :: Все виды графиков одной командой
+- pd.plotting.scatter_matrix(df), pd.plotting.autocorrelation_plot(s), pd.plotting.lag_plot(s) :: Все пары признаков; связь ряда со своим прошлым
+- s.plot(ax=ax, title="...", figsize=(8, 3)), df.hist(bins=30), df.boxplot(column="x", by="g") :: На готовых осях; гистограммы всех чисел; ящики по группам
+- s.sparse.density, s.struct.field("a"), s.list.len() :: Доля заполненных в разреженном столбце; поля вложенных столбцов PyArrow
