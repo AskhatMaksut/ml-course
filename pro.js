@@ -220,6 +220,6 @@ ${[['Офлайн-метрика выросла, а А/Б-тест нейтра�
 <tr><td>Эксплуатация</td><td>Sculley и др. Hidden Technical Debt in Machine Learning Systems, 2015</td></tr></table></div>
 <h2>Что делать дальше</h2>
 <p>Возьмите одну статью из таблицы и воспроизведите главный график на своих данных. Это лучшая проверка понимания и сильная строка в портфолио.</p>
-<div class="row"><a class="btn main" href="#lesson-design">Проектирование ML-системы</a><a class="btn" href="#program">Все уроки курса</a><a class="btn" href="#full">Полный урок с азов</a></div>`;
+<div class="row"><a class="btn main" href="#kx">Экспертные темы</a><a class="btn" href="#lesson-design">Проектирование ML-системы</a><a class="btn" href="#program">Все уроки курса</a><a class="btn" href="#full">Полный урок с азов</a></div>`;
 window.PRO=P;window.PRO_END=END;
 }
