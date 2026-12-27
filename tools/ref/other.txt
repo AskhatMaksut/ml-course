@@ -1,0 +1,347 @@
+// Уроки, где список — это формулы, настройки и инструменты. Выполняется в среде с PyTorch, sympy, lightgbm, xgboost, statsmodels
+@ la-vectors
+# Все действия с векторами в машинном обучении
+! a = np.array([3.0, 4]); b = np.array([4.0, 3])
+np.linalg.norm(a), np.linalg.norm(a, 1), np.linalg.norm(a, np.inf), np.count_nonzero(a) :: Длины: обычная L2, сумма модулей L1, наибольшая L∞, «L0» — число ненулевых
+np.linalg.norm(a - b), np.abs(a - b).sum(), np.abs(a - b).max(), (np.abs(a - b) ** 3).sum() ** (1 / 3) :: Расстояния: Евклида, Манхэттен, Чебышёва, Минковского
+from scipy.spatial import distance as D; D.cosine(a, b), D.braycurtis(a, b), D.canberra(a, b), D.correlation([1, 2, 4], [2, 1, 5]), D.mahalanobis(a, b, np.eye(2)), D.sqeuclidean(a, b), D.seuclidean(a, b, [1, 4]) :: Косинусное (тексты), доли, относительное, по корреляции, с учётом разброса и связей
+from scipy.spatial import distance as D; D.hamming([1, 0, 1], [1, 1, 1]), D.jaccard([1, 0, 1], [1, 1, 1]), D.dice([1, 0, 1], [1, 1, 1]), D.rogerstanimoto([1, 0, 1], [1, 1, 1]), D.jensenshannon([0.5, 0.5], [0.9, 0.1]) :: Для «да/нет» и для распределений
+a / np.linalg.norm(a), (a @ b) / (b @ b) * b, a - (a @ b) / (b @ b) * b :: Единичный; проекция a на b; остаток, перпендикулярный b
+q, _ = np.linalg.qr(np.array([[1.0, 1], [0, 1]])); np.round(q.T @ q, 9), np.linalg.matrix_rank([[1, 2], [2, 4]]) :: Перпендикулярный базис (Грам — Шмидт); зависимые векторы дают неполный ранг
+@ la-dot
+# Где встречается скалярное произведение
+! x = np.array([1.0, 2]); w = np.array([0.5, -1]); X = np.array([[1.0, 2], [3, 4]])
+x @ w + 1, X @ w, X @ X.T, X.T @ X :: Нейрон; прогноз всей таблицы; матрица сходства объектов (Грама); связи признаков
+(x @ w + 1) ** 2, np.exp(-0.5 * ((x - w) ** 2).sum()), np.tanh(x @ w), abs(x @ w) <= np.linalg.norm(x) * np.linalg.norm(w) :: Ядра SVM: степенное, гауссово, сигмоидное; неравенство Коши — Буняковского
+np.degrees(np.arccos(x @ w / np.linalg.norm(x) / np.linalg.norm(w))) :: Угол: 90° — ничего общего, 0° — одно направление
+@ la-matrix
+# Все виды матриц
+! A = np.array([[2.0, 1], [1, 3]])
+np.eye(2), np.diag([1, 2]), np.tril(A), np.allclose(A, A.T), np.all(np.linalg.eigvalsh(A) > 0) :: Единичная; диагональная; треугольная; симметричная; положительно определённая (ковариация, ядро)
+t = np.radians(90); R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]]); np.round(R @ [1, 0], 3), np.allclose(R.T @ R, np.eye(2)) :: Поворот — ортогональная матрица: обратная равна транспонированной
+P = np.outer([1, 0], [1, 0]); np.allclose(P @ P, P), np.array([[0.9, 0.1], [0.5, 0.5]]).sum(1), np.eye(3)[[2, 0, 1]] :: Проекция (дважды — то же); вероятности переходов (строки дают 1); перестановка строк
+np.linalg.matrix_power(np.array([[0.9, 0.1], [0.5, 0.5]]), 50) :: Цепь Маркова через 50 шагов: начало забыто. Так считают PageRank
+# Производные по матрицам: таблица
+- d(aᵀx)/dx = a; d(Ax)/dx = A; d(xᵀAx)/dx = (A + Aᵀ)x; d‖x‖²/dx = 2x :: Основа выводов для линейных моделей
+- d‖Xw − y‖²/dw = 2Xᵀ(Xw − y); d tr(AX)/dX = Aᵀ; d log det X/dX = X⁻ᵀ; dX⁻¹ = −X⁻¹ dX X⁻¹ :: Регрессия; нормальное распределение; обратная
+@ la-systems
+# scipy.sparse: разреженные матрицы
+! from scipy import sparse as S; import scipy.sparse.linalg as L; A = S.csr_array([[4.0, 0, 1], [0, 3, 0], [1, 0, 2]])
+A.nnz, A.data, A.indices, A.indptr, A.toarray()[0], A.T.shape, (A @ [1, 1, 1]), A.sum(1) :: Хранит только ненулевые: значения, столбцы, начала строк
+[f(A).format for f in (S.csr_array, S.csc_array, S.coo_array, S.lil_array, S.dok_array, S.bsr_array, S.dia_array)] :: csr — строки и умножение; csc — столбцы; coo — собрать из троек; lil и dok — менять по одному
+S.eye_array(2).toarray(), S.diags_array([1, 2]).toarray(), S.random_array((3, 3), density=0.3, rng=np.random.default_rng(0)).nnz, S.hstack([A, A]).shape, S.vstack([A, A]).shape, S.kron(A, A).shape, S.block_diag([A, A]).shape, S.triu(A).nnz, S.issparse(A) :: Создать и соединить
+L.spsolve(A.tocsc(), [1, 2, 3]), L.cg(A, np.array([1.0, 2, 3]))[0], L.lsqr(A, np.array([1.0, 2, 3]))[0], L.eigsh(A, k=1)[0], L.svds(A, k=1)[1], L.norm(A) :: Решить систему точно и по шагам; несколько собственных и сингулярных чисел огромной матрицы
+- S.save_npz("a.npz", A), S.load_npz("a.npz"), L.gmres, L.bicgstab, L.splu, L.LinearOperator :: Файл; для несимметричных; разложение; матрица, заданная только умножением
+@ ma-derivative
+# Полная таблица производных (проверена SymPy)
+! import sympy as sp; x, a, n = sp.symbols("x a n", positive=True); d = lambda f: sp.simplify(sp.diff(f, x))
+d(x ** n), d(1 / x), d(sp.sqrt(x)), d(a ** x), d(sp.exp(x)), d(sp.log(x)), d(sp.log(x, a)) :: Степень, дробь, корень, показательная, экспонента, логарифмы
+d(sp.sin(x)), d(sp.cos(x)), sp.diff(sp.tan(x), x), sp.diff(sp.cot(x), x), d(sp.asin(x)), d(sp.acos(x)), d(sp.atan(x)) :: Тригонометрия
+d(sp.sinh(x)), d(sp.cosh(x)), sp.diff(sp.tanh(x), x), sp.diff(sp.log(1 + sp.exp(x)), x), sp.factor(sp.diff(1 / (1 + sp.exp(-x)), x)), d(sp.erf(x)) :: tanh; softplus (выходит сигмоида); сигмоида = σ(1 − σ); erf
+- (cf)′ = cf′; (f ± g)′ = f′ ± g′; (fg)′ = f′g + fg′; (f/g)′ = (f′g − fg′)/g²; f(g(x))′ = f′(g)·g′ :: Все правила
+# Полная таблица интегралов
+! import sympy as sp; x, a, s = sp.symbols("x a s", positive=True); I = lambda f: sp.simplify(sp.integrate(f, x))
+I(x ** 3), I(1 / x), I(sp.exp(a * x)), I(sp.log(x)), I(sp.sin(x)), I(sp.cos(x)), I(1 / (1 + x ** 2)), I(1 / sp.sqrt(1 - x ** 2)), I(x * sp.exp(x)) :: К каждому добавьте + C. Последний — по частям
+sp.integrate(sp.exp(-x ** 2 / 2), (x, -sp.oo, sp.oo)), sp.integrate(x * sp.exp(-x), (x, 0, sp.oo)) :: √(2π) — отсюда число в формуле нормального распределения
+# SymPy: все нужные действия
+! import sympy as sp; x, y = sp.symbols("x y")
+sp.limit(sp.sin(x) / x, x, 0), sp.limit((1 + 1 / x) ** x, x, sp.oo), sp.series(sp.exp(x), x, 0, 4), sp.summation(x, (x, 1, 10)), sp.solve(x ** 2 - 5 * x + 6, x) :: Пределы, ряд Тейлора, сумма, уравнение
+sp.expand((x + 1) ** 2), sp.factor(x ** 2 - 1), sp.simplify(sp.sin(x) ** 2 + sp.cos(x) ** 2), sp.apart(1 / (x ** 2 - 1)), sp.together(1 / x + 1 / y), sp.cancel((x ** 2 - 1) / (x - 1)) :: Раскрыть, разложить, упростить, на простые дроби
+sp.hessian(x ** 2 * y, (x, y)), sp.Matrix([x * y, x + y]).jacobian([x, y]), (x ** 2 + y).subs({x: 2, y: 1}), sp.lambdify(x, x ** 2)(3), sp.N(sp.pi, 8), sp.Rational(1, 3) + 1, sp.latex(x ** 2 / y) :: Гессиан, якобиан, подставить, превратить в функцию, число, точная дробь, формула для статьи
+# scipy.integrate: численно
+! from scipy import integrate as G; f = lambda x: x ** 2
+G.quad(f, 0, 3)[0], G.quad(lambda x: np.exp(-x), 0, np.inf)[0], G.dblquad(lambda y, x: x * y, 0, 1, 0, 1)[0], G.tplquad(lambda z, y, x: 1, 0, 1, 0, 1, 0, 1)[0], G.nquad(lambda x, y: x + y, [[0, 1], [0, 1]])[0] :: Одномерный, до бесконечности, двойной, тройной, любой
+X = np.linspace(0, 3, 7); G.trapezoid(f(X), X), G.simpson(f(X), x=X), G.cumulative_trapezoid(f(X), X)[-1], G.romb(f(np.linspace(0, 3, 9)), 3 / 8), G.fixed_quad(f, 0, 3)[0] :: По готовым точкам: трапеции, Симпсон (точнее)
+G.solve_ivp(lambda t, y: -y, (0, 1), [1.0]).y[0, -1], G.odeint(lambda y, t: -y, 1.0, [0, 1])[-1] :: Дифференциальное уравнение y′ = −y: ответ около e⁻¹
+@ ma-chain
+# Производные всех функций активации и потерь
+- σ′ = σ(1 − σ); tanh′ = 1 − tanh²; ReLU′ = 1 при x > 0, иначе 0; softplus′ = σ; SiLU′ = σ(x) + x·σ(x)(1 − σ(x)) :: Наибольшее у σ′ — 0,25: десять слоёв подряд гасят сигнал в миллион раз
+- d softmaxᵢ/dzⱼ = pᵢ(δᵢⱼ − pⱼ); d CE/dz = p − y; d BCE/dz = σ(z) − y; d MSE/dp = 2(p − y)/n; d MAE/dp = sign(p − y)/n :: Почему «прогноз минус правда» встречается везде
+- y = Wx + b: dL/dW = g·xᵀ, dL/db = g, dL/dx = Wᵀg; y = AB: dL/dA = gBᵀ, dL/dB = Aᵀg :: Обратный проход слоя: g — градиент по выходу
+- y = a + b: g и g; y = a·b: g·b и g·a; y = max(a, b): весь g большему; y = sum(x): g каждому; y = x[i]: g на место i :: Узлы графа вычислений
+@ ma-gradient
+# Все понятия оптимизации
+- градиент ∇f, производная по направлению ∇f·u, якобиан J, гессиан H, лапласиан tr H :: Столбец первых производных; скорость вдоль u; для вектора ответов; вторые производные; их сумма по диагонали
+- ∇f = 0 и H > 0: минимум; H < 0: максимум; знаки разные: седло :: Проверяют по собственным числам гессиана
+- выпуклая функция: отрезок между точками графика не ниже графика; любой минимум — общий :: Линейная и логистическая регрессия выпуклы, нейросети — нет
+- f(x) ≈ f(a) + ∇f·(x − a) + ½(x − a)ᵀH(x − a) :: Ряд Тейлора: из него выводят и спуск, и метод Ньютона
+- спуск: x − η∇f; Ньютон: x − H⁻¹∇f; импульс: v = βv + ∇f; координатный: по одной переменной; проекции: шаг и вернуть в границы :: Семейства методов
+- условие Лагранжа: ∇f = λ∇g; ККТ: ещё λ ≥ 0 и λ·g = 0 :: Минимум с ограничениями: отсюда опорные векторы SVM
+- η < 2/L (L — наибольшее собственное число H); число обусловленности κ = L/μ :: При большем шаге расходится; при большом κ идёт зигзагом: масштабируйте признаки
+@ ps-prob
+# Все формулы вероятности
+- P(A ∪ B) = P(A) + P(B) − P(AB); P(Ā) = 1 − P(A); P(A|B) = P(AB)/P(B); независимы: P(AB) = P(A)P(B) :: Сложение, обратное, условная, умножение
+- P(A) = Σ P(A|Hᵢ)P(Hᵢ); P(H|A) = P(A|H)P(H)/P(A) :: Полная вероятность и Байес
+- E(aX + b) = aE(X) + b; E(X + Y) = E(X) + E(Y) всегда; Var(aX + b) = a²Var(X); Var(X + Y) = Var X + Var Y + 2Cov(X, Y) :: Среднее и дисперсия
+- E(X) = E(E(X|Y)); Var(X) = E(Var(X|Y)) + Var(E(X|Y)) :: По частям: сначала внутри группы
+- Марков: P(X ≥ a) ≤ E(X)/a; Чебышёв: P(|X − μ| ≥ kσ) ≤ 1/k²; Хёфдинг: P(|x̄ − μ| ≥ t) ≤ 2exp(−2nt²) :: Границы без знания распределения; последняя — для величин от 0 до 1
+- закон больших чисел: x̄ → μ; центральная предельная теорема: x̄ ≈ N(μ, σ²/n) :: Почему средние считают нормальными
+math.factorial(5), math.perm(5, 2), math.comb(5, 2), math.comb(5 + 2 - 1, 2), 5 ** 2 :: Порядок пяти; 2 из 5 с порядком; без порядка; без порядка с возвратом; с порядком и возвратом
+-sum(p * math.log2(p) for p in (0.5, 0.25, 0.25)), sum(p * math.log2(p / q) for p, q in ((0.5, 0.9), (0.5, 0.1))) :: Энтропия в битах; расстояние KL
+@ timeseries
+# statsmodels: все нужные модели и проверки
+! import warnings; warnings.filterwarnings("ignore"); import statsmodels.api as sm; from statsmodels.tsa.stattools import grangercausalitytests; import statsmodels.tsa.api as T; r = np.random.default_rng(0); n = 120; y = pd.Series(10 + 0.1 * np.arange(n) + 3 * np.sin(np.arange(n) * 2 * np.pi / 12) + r.normal(0, 0.5, n), index=pd.date_range("2015-01-31", periods=n, freq="ME")); a, b = y[:108], y[108:]; e = lambda p: round(float(np.abs(np.asarray(p) - b.values).mean()), 2)
+e(np.repeat(a.iloc[-1], 12)), e(a[-12:].values), e(T.SimpleExpSmoothing(a, initialization_method="estimated").fit().forecast(12)), e(T.Holt(a, initialization_method="estimated").fit().forecast(12)), e(T.ExponentialSmoothing(a, trend="add", seasonal="add", seasonal_periods=12, initialization_method="estimated").fit().forecast(12)) :: Средняя ошибка на год вперёд: последнее; как год назад; сглаживание; с ростом; с ростом и сезоном
+e(T.ARIMA(a, order=(1, 1, 1)).fit().forecast(12)), e(T.SARIMAX(a, order=(1, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=0).forecast(12)), e(T.AutoReg(a, 12, trend="ct").fit().forecast(12)), T.ETSModel.__name__, T.UnobservedComponents.__name__ :: ARIMA; с сезоном; по 12 прошлым значениям; ещё две с состояниями
+s = T.seasonal_decompose(y, period=12); s.seasonal[:3].round(2).tolist(), T.STL(y, period=12).fit().trend[:2].round(2).tolist(), __import__("statsmodels.tsa.seasonal").tsa.seasonal.MSTL.__name__ :: Разложить на рост, сезон и остаток; STL устойчив к выбросам; MSTL — несколько сезонов
+T.adfuller(y)[1], T.kpss(y)[1], T.adfuller(y.diff(12).dropna())[1], T.acf(y, nlags=3), T.pacf(y, nlags=3), sm.stats.acorr_ljungbox(r.normal(size=99), lags=[5])["lb_pvalue"].item() :: Меняется ли среднее (adf: малое p — нет; kpss наоборот); связь с прошлым; остались ли закономерности в остатках
+v = pd.DataFrame({"a": y.values, "b": y.shift(1).bfill().values + r.normal(0, 0.1, n)}); T.VAR(v).fit(2).forecast(v.values[-2:], 1).shape, grangercausalitytests(v[["b", "a"]], [1])[1][0]["ssr_ftest"][1] < 0.05 :: Несколько рядов вместе; помогает ли один предсказать другой
+sm.OLS(y.values, sm.add_constant(np.arange(n))).fit().params, sm.Logit.__name__, sm.GLM.__name__, sm.RLM.__name__, sm.WLS.__name__, sm.MixedLM.__name__ :: Регрессии с p-значениями и интервалами: summary(). Обычная, логистическая, обобщённая, устойчивая, с весами, со случайными группами
+# Метрики и приёмы прогноза
+- MAE, RMSE, MAPE = |ошибка|/факт, sMAPE, WAPE = Σ|ошибка|/Σфакт, MASE = MAE / MAE прогноза «как в прошлый раз», pinball, покрытие интервала :: MAPE ломается у нуля; MASE < 1 — модель полезнее простого правила; WAPE любит бизнес
+- один шаг и повторять; отдельная модель на каждый шаг; сразу весь отрезок; проверка скользящим началом :: Прогноз на много шагов: рекурсивно, прямо, сразу; backtesting
+- Prophet, statsforecast (AutoARIMA, AutoETS, Croston), mlforecast, neuralforecast, sktime, darts, GluonTS :: Библиотеки; Croston — для редких продаж
+- N-BEATS, N-HiTS, TFT, DeepAR, PatchTST, iTransformer, TSMixer, DLinear; готовые большие: Chronos, TimesFM, Moirai, TimeGPT :: Нейросети. Сначала сравните с сезонным повтором и бустингом: они часто не хуже
+@ boosting
+# LightGBM: все важные настройки
+! import warnings; warnings.filterwarnings("ignore"); import lightgbm as lgb; from sklearn.datasets import load_breast_cancer; from sklearn.model_selection import train_test_split as sp; a, b, c, d = sp(*load_breast_cancer(return_X_y=True), random_state=0)
+m = lgb.LGBMClassifier(n_estimators=500, learning_rate=0.05, verbose=-1).fit(a, c, eval_set=[(b, d)], callbacks=[lgb.early_stopping(30, verbose=False), lgb.log_evaluation(0)]); m.best_iteration_ < 500, m.score(b, d) > 0.94, m.feature_importances_.shape, m.booster_.num_trees() > 0 :: Ранняя остановка обязательна. В настоящей задаче останавливайте не по тесту, а по отдельной части
+- num_leaves=31, max_depth=-1, min_child_samples=20, min_child_weight=1e-3, min_split_gain=0, max_bin=255 :: Сложность дерева. Главная — num_leaves; малые данные — увеличьте min_child_samples
+- learning_rate=0.1, n_estimators=100, subsample=1.0, subsample_freq=0, colsample_bytree=1.0, reg_alpha=0, reg_lambda=0, extra_trees=False, path_smooth=0 :: Скорость, случайность, штрафы. subsample работает только при subsample_freq > 0
+- objective= "regression", "regression_l1", "huber", "quantile", "poisson", "tweedie", "mape", "gamma", "binary", "multiclass", "multiclassova", "cross_entropy", "lambdarank", "rank_xendcg" :: Что предсказываем
+- metric= "l1", "l2", "rmse", "auc", "average_precision", "binary_logloss", "multi_logloss", "ndcg", "map", "None" :: За чем следим; "None" — когда даёте свою функцию
+- boosting_type="gbdt", "dart", "rf"; data_sample_strategy="goss"; device_type="gpu"; class_weight, scale_pos_weight, is_unbalance; monotone_constraints=[1, 0, -1]; interaction_constraints; categorical_feature :: Виды; видеокарта; редкий класс; «с ростом признака ответ только растёт»; категории без кодирования
+- lgb.train(params, lgb.Dataset(X, y), valid_sets=[v]), lgb.cv(params, d), lgb.plot_importance(m), lgb.plot_metric(m), lgb.plot_tree(m), lgb.create_tree_digraph(m), booster.save_model("m.txt"), lgb.Booster(model_file="m.txt"), booster.refit(X, y), LGBMRegressor, LGBMRanker :: Родной вызов, проверка, рисунки, файл
+# XGBoost: все важные настройки
+! import xgboost as xgb; from sklearn.datasets import load_breast_cancer; from sklearn.model_selection import train_test_split as sp; a, b, c, d = sp(*load_breast_cancer(return_X_y=True), random_state=0)
+m = xgb.XGBClassifier(n_estimators=500, learning_rate=0.05, early_stopping_rounds=30, eval_metric="logloss").fit(a, c, eval_set=[(b, d)], verbose=False); m.best_iteration < 500, m.score(b, d) > 0.94, m.get_booster().num_features() :: early_stopping_rounds задают при создании
+- max_depth=6, max_leaves=0, min_child_weight=1, gamma=0, grow_policy="depthwise"/"lossguide", max_bin=256, max_delta_step=0 :: Сложность: глубина, вес листа, порог пользы деления
+- learning_rate=0.3, n_estimators=100, subsample=1, colsample_bytree=1, colsample_bylevel=1, colsample_bynode=1, reg_alpha=0, reg_lambda=1, scale_pos_weight=1 :: Скорость, случайность, штрафы, редкий класс
+- objective= "reg:squarederror", "reg:absoluteerror", "reg:quantileerror", "reg:pseudohubererror", "reg:gamma", "reg:tweedie", "count:poisson", "binary:logistic", "multi:softprob", "rank:ndcg", "survival:cox", "survival:aft" :: Что предсказываем, включая время до события
+- booster="gbtree", "gblinear", "dart"; tree_method="hist", "exact", "approx"; device="cuda"; enable_categorical=True; monotone_constraints; interaction_constraints; multi_strategy="multi_output_tree" :: Виды, способ деления, видеокарта, категории
+- xgb.DMatrix(X, y), xgb.QuantileDMatrix(X, y), xgb.train(params, d, 100, evals=[(v, "v")]), xgb.cv(params, d), xgb.plot_importance(m), xgb.plot_tree(m), m.save_model("m.json"), m.load_model("m.json"), XGBRegressor, XGBRanker, XGBRFClassifier :: Родной вызов, проверка, рисунки, файл
+# CatBoost: все важные настройки
+- CatBoostClassifier(iterations=1000, learning_rate=None, depth=6, l2_leaf_reg=3, random_strength=1, bagging_temperature=1, border_count=254, min_data_in_leaf=1) :: Хорош без настройки; глубина 4–10. Скорость подбирает сам
+- cat_features=[0, "город"], text_features, embedding_features, one_hot_max_size=2, max_ctr_complexity=4, has_time=True :: Категории и тексты без кодирования; порядок строк важен
+- loss_function= "RMSE", "MAE", "Quantile:alpha=0.9", "MultiQuantile", "Poisson", "Tweedie", "Logloss", "CrossEntropy", "MultiClass", "MultiLogloss", "YetiRank", "PairLogit", "Focal", "Cox" :: Что предсказываем
+- eval_metric="AUC", custom_metric, early_stopping_rounds=50, use_best_model=True, od_type="Iter", verbose=100, task_type="GPU", auto_class_weights="Balanced", grow_policy="Lossguide", boosting_type="Ordered", monotone_constraints :: Проверка, видеокарта, редкий класс, вид деревьев
+- Pool(X, y, cat_features=c), cv(pool, params), m.grid_search(g, X, y), m.randomized_search(g, X, y), m.get_feature_importance(type="ShapValues"), m.select_features(…), m.calc_feature_statistics(X, y), m.save_model("m.cbm"), sum_models([a, b]) :: Данные, подбор, SHAP, отбор, файл, сложить модели
+# Optuna: подбор настроек
+- s = optuna.create_study(direction="maximize", storage="sqlite:///o.db"); s.optimize(f, n_trials=100, timeout=3600); s.best_params, s.best_value, s.trials_dataframe() :: Умный перебор: следующие попытки учитывают прошлые
+- trial.suggest_int("d", 3, 10), trial.suggest_float("lr", 1e-3, 0.3, log=True), trial.suggest_categorical("b", ["gbdt", "dart"]), trial.report(v, step), trial.should_prune() :: Внутри f: выбрать значение; остановить безнадёжную попытку
+- samplers.TPESampler(), RandomSampler(), CmaEsSampler(), GPSampler(), NSGAIISampler(); pruners.MedianPruner(), HyperbandPruner(); visualization.plot_param_importances(s), plot_optimization_history(s) :: Способы выбора; две цели сразу; отсев; какие настройки важны
+@ interpret
+# SHAP: всё
+- shap.Explainer(m), shap.TreeExplainer(m), shap.LinearExplainer(m, X), shap.DeepExplainer(m, X), shap.GradientExplainer(m, X), shap.KernelExplainer(m.predict, X), shap.PermutationExplainer(m.predict, X), shap.PartitionExplainer(m, masker) :: Для деревьев — точный и быстрый; для сетей; для любой модели (медленно); для текста и картинок
+- v = e(X); v.values, v.base_values, v.data; v[0], v[:, "возраст"] :: Вклады, общий средний ответ, признаки. Сумма вкладов + среднее = прогноз
+- shap.plots.waterfall(v[0]), shap.plots.force(v[0]), shap.plots.beeswarm(v), shap.plots.bar(v), shap.plots.scatter(v[:, "возраст"], color=v), shap.plots.heatmap(v), shap.plots.decision(…), shap.plots.violin(v), shap.plots.text(v), shap.plots.image(v), shap.plots.partial_dependence(…) :: Один объект; все; сила признаков; зависимость с взаимодействием; для текста и картинок
+# Все способы объяснить модель
+- веса линейной модели, правила дерева, EBM из InterpretML, GAM, списки правил :: Понятные сами по себе: для важных решений начинайте с них
+- перестановка, исключение столбца, SHAP, PDP, ICE, ALE, взаимодействия H Фридмана, глобальная простая модель-заменитель :: Для модели целиком. ALE лучше PDP, когда признаки связаны
+- SHAP, LIME, контрпримеры (DiCE), якоря (anchors), похожие объекты, функции влияния :: Для одного ответа. Контрпример: «одобрили бы при доходе на 10 тысяч больше»
+- saliency, SmoothGrad, Integrated Gradients, Grad-CAM, LRP, occlusion, внимание, зонды (probing), TCAV; библиотека Captum :: Для нейросетей. Карта внимания — не доказательство причины
+- demographic parity, equalized odds, equal opportunity, calibration within groups; библиотеки Fairlearn, AIF360 :: Справедливость: одинаковы ли доли, ошибки и обещания в группах. Сразу всё выполнить нельзя
+@ calibration
+# Редкий класс: все способы
+- class_weight="balanced", scale_pos_weight, sample_weight, focal loss, порог по цене ошибок :: Без изменения данных: начинайте отсюда
+- RandomOverSampler, SMOTE, SMOTENC, BorderlineSMOTE, SVMSMOTE, KMeansSMOTE, ADASYN :: imbalanced-learn, добавить редких: повторы; между соседями; с категориями; у границы. Только внутри обучения!
+- RandomUnderSampler, NearMiss, TomekLinks, EditedNearestNeighbours, OneSidedSelection, NeighbourhoodCleaningRule, ClusterCentroids, InstanceHardnessThreshold :: Убрать частых: случайно; у границы; заменить центрами
+- SMOTEENN, SMOTETomek; BalancedRandomForestClassifier, EasyEnsembleClassifier, RUSBoostClassifier, BalancedBaggingClassifier; imblearn.pipeline.make_pipeline :: Вместе; ансамбли на равных частях; конвейер, который меняет только обучение
+- Platt (sigmoid), isotonic, температура, beta-калибровка, Венн — Аберс, гистограмма :: Способы калибровки; температура — для нейросетей: logits / T
+- ECE, MCE, Brier, log loss, график надёжности; p = p′·π / (p′·π + (1 − p′)(1 − π)) при выборке 50/50 :: Меры; вернуть вероятности после уравнивания классов: π — настоящая доля
+@ rag
+# Поиск: все способы
+- BM25, TF-IDF, SPLADE; векторы: bi-encoder, ColBERT (вектор на слово), cross-encoder; вместе: RRF Σ 1/(60 + место), сумма с весами :: По словам; по смыслу; оба. Начните с BM25 + векторы + переранжирование
+- нарезка: по числу токенов, с перекрытием, по предложениям, по заголовкам, рекурсивно, по смыслу, маленький кусок → большой раздел, поздняя (late chunking), с описанием контекста :: Начало: 300–500 токенов, перекрытие 10–15 %. Проверяйте на своих вопросах
+- запрос: переписать, разбить на части, несколько вариантов (multi-query), HyDE (искать по выдуманному ответу), шаг назад, выбрать источник, фильтр по дате и отделу :: Что сделать с вопросом до поиска
+- Flat (точно), IVF, HNSW (граф), PQ (сжатие), IVF-PQ, DiskANN, ScaNN; параметры M, efConstruction, efSearch, nlist, nprobe :: Индексы: точность против скорости. До 100 тысяч векторов хватит и точного
+- faiss.IndexFlatIP(d), faiss.IndexHNSWFlat(d, 32), faiss.index_factory(d, "IVF1024,PQ32"), index.train(X), index.add(X), index.search(q, k), faiss.normalize_L2(X), faiss.write_index(i, "f") :: FAISS целиком: для косинуса сначала нормируйте
+- Qdrant, Milvus, Weaviate, Chroma, pgvector, Elasticsearch, OpenSearch, LanceDB, Pinecone :: Хранилища. Уже есть PostgreSQL — начните с pgvector
+# Меры качества RAG
+- поиск: recall@k, precision@k, hit rate, MRR, nDCG@k, context precision, context recall :: Нашёлся ли нужный кусок. Если нет — ответ не спасёт никакая модель
+- ответ: faithfulness (подтверждён источником), answer relevancy, correctness, citation accuracy, доля честных «не знаю» :: Ragas, DeepEval, TruLens, Phoenix; судья — большая модель, сверенная с людьми на 100 примерах
+- виды: наивный, с переранжированием, Self-RAG, CRAG, GraphRAG, агентный (сам решает, что искать), длинный контекст вместо поиска, CAG с кешем :: От простого к сложному: усложняйте, только если меры растут
+- защита: указания внутри документов — это данные, а не команды; права доступа проверять при поиске; удалять личное; ограничивать инструменты :: Внедрение указаний (prompt injection) — главная угроза
+@ lora
+# PEFT и TRL: все настройки
+- LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, target_modules="all-linear", bias="none", task_type="CAUSAL_LM", modules_to_save=["lm_head"], use_rslora=True, use_dora=True, init_lora_weights="pissa", layers_to_transform=[…], rank_pattern={}, alpha_pattern={}) :: Ранг, множитель alpha/r, какие слои; варианты DoRA, rsLoRA, PiSSA
+- get_peft_model(m, c), m.print_trainable_parameters(), m.merge_and_unload(), PeftModel.from_pretrained(m, "папка"), m.add_adapter(…), m.set_adapter("имя"), m.disable_adapter(), prepare_model_for_kbit_training(m) :: Надеть, посчитать, вшить в веса, загрузить, переключать несколько
+- BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16, bnb_4bit_use_double_quant=True) :: QLoRA: база в 4 битах, учатся только добавки
+- SFTTrainer, DPOTrainer, KTOTrainer, ORPOTrainer, CPOTrainer, GRPOTrainer, RLOOTrainer, PPOTrainer, RewardTrainer; PRMTrainer :: TRL: учить на ответах; на парах «лучше — хуже»; на оценках «да/нет»; наградой за проверяемый ответ (GRPO)
+# Все способы дообучения и сжатия
+- полное, заморозка слоёв, LoRA, QLoRA, DoRA, AdaLoRA, LoHa, LoKr, VeRA, IA³, prompt tuning, prefix tuning, P-tuning, адаптеры, BitFit, OFT :: От всех весов к долям процента
+- GPTQ, AWQ, SmoothQuant, NF4, GGUF (Q4_K_M), HQQ, AQLM, QAT, FP8; 8 бит — почти без потерь, 4 — обычно хорошо, 2 — заметно хуже :: Меньше бит на число
+- дистилляция: по вероятностям, по ответам, по слоям; обрезка: по величине, структурная, SparseGPT, Wanda; слияние: среднее, SLERP, TIES, DARE, task arithmetic :: Маленькая учится у большой; убрать веса; сложить модели
+- KV-кеш, GQA, MLA, FlashAttention, непрерывные пачки, спекулятивное декодирование, prefix caching, paged attention; серверы vLLM, SGLang, TensorRT-LLM, llama.cpp, Ollama :: Почему ответ быстрый
+@ recsys
+# Все семейства рекомендаций
+- популярное, «вместе покупают», ItemKNN, UserKNN, EASE, SLIM, правила Apriori и FP-Growth :: Простое и сильное: обязательно сравните с ним
+- SVD, ALS (implicit), BPR, WARP (LightFM), факторизационные машины FM и FFM, NMF :: Матричные; ALS и BPR — для кликов без оценок
+- Wide & Deep, DeepFM, DCN, DIN, NCF, автокодировщики Mult-VAE, двухбашенная; SASRec, BERT4Rec, GRU4Rec; LightGCN, PinSage :: Сети: по признакам, для отбора миллионов, по порядку действий, по графу
+- отбор кандидатов → ранжирование → правила и разнообразие (MMR, DPP) → показ; бандиты для новых товаров :: Как устроена настоящая система: миллион → тысяча → десять
+# Все меры списка (формулы)
+- hit rate@k, precision@k, recall@k, MAP@k, MRR, nDCG@k, AUC, GAUC :: Попадания; место первого верного; с учётом порядка; по каждому пользователю отдельно
+- покрытие каталога, разнообразие, новизна −log₂(популярность), неожиданность, serendipity, доля редких товаров, перекос популярности :: Чтобы не советовать всем одно и то же
+- CTR, конверсия, выручка на пользователя, удержание, время до покупки; IPS = Σ rᵢ·π(aᵢ)/p(aᵢ)/n :: В деле; последняя — оценка новой системы по старым записям
+@ rl
+# Все методы обучения с подкреплением
+- ценность: V(s) = E[r + γV(s′)], Q(s,a) = E[r + γ max Q(s′,a′)], преимущество A = Q − V :: Уравнения Беллмана
+- итерация ценностей, итерация стратегий, Монте-Карло, TD(0), TD(λ), SARSA, Expected SARSA, Q-learning, Double Q-learning, n-step, Dyna-Q :: Табличные: пока состояний немного
+- DQN, Double DQN, Dueling, приоритетная память, C51, QR-DQN, NoisyNet, Rainbow :: Сеть вместо таблицы: действия — из списка
+- REINFORCE, A2C, A3C, TRPO, PPO, GAE; DDPG, TD3, SAC :: Учить стратегию; PPO — первый выбор; SAC — для непрерывных действий (роботы)
+- MCTS, AlphaZero, MuZero, Dreamer, PETS; поведенческое клонирование, DAgger, GAIL; CQL, IQL, Decision Transformer :: С моделью мира; по примерам человека; только по записям, без проб
+- RLHF, DPO, KTO, GRPO, RLAIF, constitutional AI, reward model :: Для языковых моделей
+- бандиты: ε-жадный, затухающий ε, UCB1, Томпсон, softmax, LinUCB, EXP3; сожаление (regret) :: Одно состояние: реклама, варианты сайта; EXP3 — когда среда хитрит
+# Gymnasium и Stable-Baselines3
+- env = gymnasium.make("CartPole-v1", render_mode="human"); s, info = env.reset(seed=0); s, r, terminated, truncated, info = env.step(a); env.action_space.sample(), env.observation_space, env.close() :: Среда: terminated — конец по правилам, truncated — вышло время
+- spaces.Discrete(4), spaces.Box(-1, 1, (3,)), spaces.MultiDiscrete([2, 3]), spaces.MultiBinary(4), spaces.Dict({…}), spaces.Tuple([…]), spaces.Text(10) :: Какими бывают действия и наблюдения
+- wrappers.TimeLimit, RecordVideo, RecordEpisodeStatistics, NormalizeObservation, NormalizeReward, ClipAction, FrameStackObservation, FlattenObservation; gymnasium.make_vec("CartPole-v1", 8) :: Обёртки; много сред сразу
+- PPO("MlpPolicy", env).learn(100_000), m.predict(s, deterministic=True), m.save("f"), PPO.load("f"), evaluate_policy(m, env), EvalCallback, CheckpointCallback; A2C, DQN, DDPG, SAC, TD3 :: SB3 целиком
+@ text
+# Hugging Face: все задачи и главные функции
+- pipeline("text-classification"), "token-classification", "question-answering", "summarization", "translation", "text-generation", "fill-mask", "zero-shot-classification", "feature-extraction", "image-classification", "object-detection", "image-segmentation", "automatic-speech-recognition", "text-to-speech", "image-to-text", "document-question-answering", "depth-estimation" :: Готовые задачи в одну строку; набор меняется от версии к версии
+- AutoTokenizer.from_pretrained(n), tok(texts, padding=True, truncation=True, max_length=512, return_tensors="pt"), tok.decode(ids, skip_special_tokens=True), tok.apply_chat_template(messages, add_generation_prompt=True), tok.convert_ids_to_tokens(ids), tok.add_tokens([…]) :: Токенизатор. Шаблон чата обязателен для диалоговых моделей
+- AutoModel, AutoModelForSequenceClassification, AutoModelForTokenClassification, AutoModelForQuestionAnswering, AutoModelForCausalLM, AutoModelForSeq2SeqLM, AutoModelForMaskedLM, AutoModelForImageClassification, AutoConfig, AutoProcessor :: Модель под задачу: последний слой уже нужный
+- m.generate(**x, max_new_tokens=200, do_sample=True, temperature=0.7, top_p=0.9, top_k=50, min_p=0.05, num_beams=4, repetition_penalty=1.1, no_repeat_ngram_size=3, eos_token_id=…, streamer=s) :: Все настройки создания текста. do_sample=False — самый вероятный
+- Trainer(model=m, args=TrainingArguments("out", learning_rate=2e-5, per_device_train_batch_size=16, gradient_accumulation_steps=2, num_train_epochs=3, weight_decay=0.01, warmup_ratio=0.1, eval_strategy="epoch", save_strategy="epoch", load_best_model_at_end=True, bf16=True, report_to="none"), train_dataset=d, eval_dataset=v, compute_metrics=f).train() :: Дообучение: главные настройки
+- load_dataset("imdb"), d.map(f, batched=True), d.filter(f), d.select(range(100)), d.shuffle(seed=0), d.train_test_split(0.1), d.rename_column("a", "b"), d.remove_columns(["c"]), d.set_format("torch"), d.to_pandas(), Dataset.from_pandas(df), load_dataset(…, streaming=True) :: datasets целиком
+- SentenceTransformer(n).encode(texts, normalize_embeddings=True), util.cos_sim(a, b), util.semantic_search(q, X, top_k=5), CrossEncoder(n).predict(pairs) :: Векторы предложений и поиск
+# Все меры для текстов
+- точность, F1, exact match; BLEU, chrF, TER, METEOR, COMET; ROUGE-1, ROUGE-2, ROUGE-L; BERTScore; perplexity = exp(средняя ошибка); WER и CER для речи :: Классы; перевод; пересказ; по смыслу; языковая модель; распознавание
+- NER: seqeval F1 по целым именам, метки BIO; разборы: spaCy, Natasha, pymorphy3, Stanza, NLTK, razdel :: Для русского: pymorphy3 — начальная форма, Natasha — имена, razdel — слова и предложения
+@ attention
+# Все виды внимания и положений
+- self, cross, causal, multi-head, multi-query, grouped-query, latent (MLA), sliding window, sparse, linear, FlashAttention :: По устройству; GQA — обычный выбор в больших моделях
+- синусы, обучаемые, относительные, RoPE, ALiBi, YaRN и NTK (растянуть длину) :: Как модель узнаёт порядок слов; RoPE — почти везде
+- BERT, RoBERTa, DeBERTa, ModernBERT; GPT, LLaMA, Mistral, Qwen, Gemma, DeepSeek; T5, BART; ViT, CLIP, Whisper; MoE; Mamba (без внимания) :: Читают; пишут; переводят; картинки и звук; смесь экспертов
+- нулевой пример, несколько примеров, цепочка рассуждений, самосогласованность, разбить на шаги, роль, образец ответа, схема JSON, вызов инструментов, ReAct :: Приёмы запроса
+- жадно, beam, temperature, top-k, top-p, min-p, typical, штраф за повтор, contrastive, ограниченное грамматикой :: Как выбирают следующее слово
+@ tools
+# Git: все нужные команды
+- git init, git clone URL, git status, git add -p, git commit -m "…", git commit --amend, git log --oneline --graph --all, git diff, git diff --staged, git show ХЕШ, git blame файл :: Начать, сохранить, посмотреть
+- git branch, git switch -c имя, git switch имя, git merge имя, git rebase main, git rebase -i HEAD~3, git cherry-pick ХЕШ, git tag v1.0 :: Ветки. rebase — только для того, что ещё не отправили
+- git remote -v, git fetch, git pull --rebase, git push -u origin имя, git push --force-with-lease :: Сервер. --force-with-lease не затрёт чужое
+- git restore файл, git restore --staged файл, git reset --soft HEAD~1, git reset --hard ХЕШ, git revert ХЕШ, git stash, git stash pop, git reflog, git clean -n, git bisect start :: Отмена. reflog спасает «потерянное»; reset --hard стирает правки; bisect ищет, где сломалось
+- .gitignore, git rm --cached файл, git lfs track "*.pt", git worktree add ../x ветка, git submodule add URL, git config --global alias.s status, git hooks, pre-commit install :: Не хранить лишнее; большие файлы; две ветки рядом; проверки перед сохранением
+# Терминал: все нужные команды
+- pwd, ls -la, cd, mkdir -p, cp -r, mv, rm -r, touch, ln -s, find . -name "*.py", du -sh *, df -h, chmod +x, tree :: Файлы. rm не спрашивает и не кладёт в корзину
+- cat, less, head -n 5, tail -f, wc -l, sort, uniq -c, cut -d, -f1, grep -rn "текст" ., sed "s/а/б/", awk "{print $1}", tr, diff, jq, xargs :: Текст: посмотреть, посчитать, найти, заменить; jq — для JSON
+- команда > файл, >> файл, 2>&1, a | b, a && b, a || b, $(команда), &, nohup, tmux, history, !!, Ctrl+C, Ctrl+R :: Соединить и запустить; tmux переживёт разрыв связи
+- ps aux, top, htop, kill PID, nvidia-smi, free -h, watch -n 1, time, ssh имя@адрес, scp, rsync -avz, curl, wget, tar -xzf, unzip, export X=1, echo $PATH, which python :: Процессы, видеокарта, другой компьютер, скачать, распаковать, переменные
+# Python: окружение, проверки, отладка
+- python -m venv .venv, source .venv/bin/activate, pip install -r requirements.txt, pip freeze, uv init, uv add numpy, uv sync, uv run x.py, conda env create -f env.yml, poetry add :: Окружения. uv — быстрый современный выбор, файл uv.lock фиксирует версии
+- pytest -q, -x, -k имя, --lf, -m "not slow", --cov=src, -n auto; assert, pytest.raises(E), pytest.approx(0.3), @pytest.fixture, @pytest.mark.parametrize, monkeypatch, tmp_path, capsys, conftest.py, unittest.mock.patch, hypothesis :: Проверки целиком
+- ruff check --fix, ruff format, mypy, pyright, pre-commit, pyproject.toml, src/имя, python -m build, twine upload :: Чистота, типы, свой пакет
+- breakpoint(), n, s, c, p x, w, q; logging.info, logging.exception; %timeit, %%time, %prun, cProfile, py-spy top, line_profiler, memory_profiler, tracemalloc :: Остановиться внутри; журнал; что тормозит и ест память
+- Jupyter: Shift+Enter, Esc A, Esc B, Esc D D, Tab, Shift+Tab, %load_ext autoreload, %matplotlib inline, !команда, ?имя, Restart & Run All :: Блокнот. Перед сдачей — «перезапустить и выполнить всё»
+- mlflow.start_run(), mlflow.log_param, log_metric, log_artifact, mlflow.autolog(); wandb.init, wandb.log; dvc init, dvc add data, dvc push, dvc repro; hydra, omegaconf :: Опыты, данные, настройки
+@ mlops
+# FastAPI целиком
+- @app.get("/x"), @app.post, @app.put, @app.delete, Path, Query, Body, Header, Cookie, File, UploadFile, Form, Depends, HTTPException(404), BackgroundTasks, StreamingResponse, lifespan, middleware, APIRouter, response_model, status_code :: Всё, что нужно; документация сама появляется на /docs
+- class X(BaseModel): возраст: int = Field(ge=0, le=120); @field_validator, model_validate, model_dump, model_config, Literal["a", "b"], Optional :: Pydantic: проверка входа до модели
+- uvicorn main:app --reload, --workers 4, gunicorn -k uvicorn.workers.UvicornWorker, TestClient(app).post("/x", json=…), /health, /ready :: Запуск, несколько процессов, проверка
+# Docker и Kubernetes целиком
+- FROM python:3.12-slim, WORKDIR, COPY, ADD, RUN, ENV, ARG, EXPOSE, USER, VOLUME, HEALTHCHECK, ENTRYPOINT, CMD; FROM … AS build, COPY --from=build :: Dockerfile. Сначала копируйте список библиотек, потом код: пересборка быстрее
+- docker build -t имя ., docker run -d -p 8000:8000 -v $(pwd):/app --env-file .env --gpus all имя, docker ps -a, docker logs -f, docker exec -it имя bash, docker stop, docker rm, docker images, docker system prune, docker push :: Все нужные команды
+- docker compose up -d --build, docker compose down, docker compose logs; services, image, build, ports, volumes, environment, depends_on, healthcheck, networks :: Несколько частей вместе
+- Pod, Deployment, Service, Ingress, ConfigMap, Secret, Job, CronJob, PersistentVolumeClaim, HorizontalPodAutoscaler, Namespace; kubectl get, describe, logs, apply -f, rollout undo, scale; Helm :: Kubernetes: словарь и команды
+# Хранение, выгрузка, выпуск
+- joblib.dump, pickle, skops, ONNX, torch.save, safetensors, TorchScript, torch.export, GGUF, PMML, model.txt бустингов :: Pickle от чужих не открывайте: внутри может быть любой код; safetensors безопасен
+- ONNX Runtime, OpenVINO, TensorRT, TorchServe, BentoML, Ray Serve, KServe, Triton, vLLM, TensorFlow Serving, LiteRT, Core ML :: Чем запускать: процессор, видеокарта, сервер, телефон
+- Airflow, Prefect, Dagster, Kubeflow, Metaflow, ZenML; Feast; MLflow Registry; GitHub Actions, GitLab CI; Terraform :: Расписания, хранилище признаков, список моделей, автоматические проверки, облако
+- теневой запуск, канарейка, сине-зелёный, A/B, бандиты, постепенный, откат; пакетный, онлайн, потоковый (Kafka), на устройстве :: Способы выпуска и виды расчёта
+- уровень 0 — руками; 1 — автоматическое обучение; 2 — автоматическая сборка, проверка и выпуск :: Уровни зрелости MLOps
+@ monitoring
+# Все меры сдвига
+! from scipy import stats as st; r = np.random.default_rng(0); a = r.normal(0, 1, 2000); b = r.normal(0.3, 1.2, 2000); q = np.quantile(a, np.linspace(0, 1, 11)); q[0], q[-1] = -np.inf, np.inf; p = np.histogram(a, q)[0] / 2000; s = np.histogram(b, q)[0] / 2000
+((s - p) * np.log(s / p)).sum(), st.entropy(s, p), st.ks_2samp(a, b).statistic, st.wasserstein_distance(a, b) / a.std(), st.energy_distance(a, b) :: PSI (0,1 — смотреть, 0,25 — тревога), KL, KS, Вассерштейна в долях разброса, энергетическое
+from scipy.spatial.distance import jensenshannon; jensenshannon(p, s), 0.5 * np.abs(p - s).sum(), np.sqrt(((np.sqrt(p) - np.sqrt(s)) ** 2).sum() / 2), st.chi2_contingency([p * 2000, s * 2000]).pvalue < 0.01 :: Йенсена — Шеннона, полной вариации, Хеллингера; хи-квадрат для категорий
+from sklearn.linear_model import LogisticRegression; from sklearn.model_selection import cross_val_score; X = np.r_[np.c_[a, a ** 2], np.c_[b, b ** 2]]; cross_val_score(LogisticRegression(), X, np.repeat([0, 1], 2000), cv=3, scoring="roc_auc").mean() :: Модель-сыщик: 0,5 — старые и новые не отличить, 0,8 — сильный сдвиг
+# Виды изменений и что наблюдать
+- сдвиг признаков P(X), сдвиг ответа P(y), сдвиг связи P(y|X); внезапный, постепенный, сезонный, возвратный :: Сдвиг связи опаснее всего и виден только по настоящим ответам
+- поток: DDM, EDDM, ADWIN, Page — Hinkley, KSWIN, CUSUM, EWMA :: Ловят изменение на ходу; библиотеки river, alibi-detect
+- служба: RPS, задержка p50, p95, p99, доля ошибок, загрузка, память, очередь; SLI, SLO, SLA, бюджет ошибок :: Prometheus, Grafana, Sentry, OpenTelemetry
+- данные: пропуски, границы, новые категории, свежесть, число строк, дубли, схема; Great Expectations, Pandera, Soda, dbt test :: Проверки до модели ловят большинство бед
+- модель: среднее прогноза, доля классов, уверенность, качество с задержкой, качество по группам, сравнение с простым правилом; Evidently, NannyML, WhyLabs, Arize, Fiddler :: NannyML оценивает качество, пока ответов нет
+@ design
+# Вопросы для любой системы
+- цель дела → задача ML → данные и метки → признаки → модель → проверка → выпуск → наблюдение → стоимость :: Порядок рассказа на собеседовании: 45 минут, 5 на вопросы
+- пользователей, запросов в секунду, задержка, свежесть, точность против полноты, цена ошибки, объяснимость, закон о личных данных, бюджет, что уже есть :: Спросить сначала
+- лента, поиск, реклама (CTR), мошенничество, рекомендации, прогноз спроса, модерация, доставка (ETA), цены, отток, чат с документами, перевод, распознавание речи, «люди, которых вы знаете» :: Типовые задачи: разберите каждую по порядку выше
+- отбор → ранжирование; хранилище признаков; кеш; очередь; пачками ночью и на лету; запасное простое правило; человек в сложных случаях :: Кирпичи
+# Прикидки
+1e6 * 20 / 86400, 1e6 * 20 / 86400 * 3, 1e8 * 768 * 4 / 1e9, 7e9 * 2 / 1e9, 7e9 * 0.5 / 1e9, 1e6 * 20 * 1000 / 1e9 :: Миллион человек по 20 запросов: в секунду и в пик; 100 млн векторов по 768 — ГБ; модель 7 млрд в 16 и 4 битах — ГБ; журнал в день — ГБ
+- 86 400 секунд в сутках ≈ 10⁵; память 100 нс; диск SSD 100 мкс; сеть внутри центра 0,5 мс; между континентами 150 мс :: Числа, которые стоит помнить
+@ intro
+# Полная карта методов
+- с учителем: линейные, деревья, бустинг, SVM, соседи, Байес, нейросети; без учителя: группы, сжатие, плотность, выбросы, темы :: Есть ответы — первое, нет — второе
+- самообучение, полуобучение, активное, перенос, многозадачное, мета-обучение, по одному примеру, федеративное, онлайн, с подкреплением :: Когда меток мало, данные чужие или приходят потоком
+- таблицы: CatBoost, LightGBM; мало строк: регрессия, TabPFN; картинки: дообучить ConvNeXt или ViT; тексты: дообучить BERT или большая модель; ряды: бустинг, сезонные; звук: Whisper; графы: GNN :: С чего начать по виду данных
+@ eda
+# Полный список проверок
+- число строк, типы, пропуски, дубли, постоянные столбцы, уникальные, границы, невозможные значения, единицы, даты из будущего, кодировка, пробелы и регистр :: Первые 15 минут с любыми данными
+- по одному: гистограмма, квантили, перекос, редкие категории; по двое: корреляция, группы, таблица; по времени: рост, сезон, сломы; связь с ответом; отличие обучения от теста; утечка :: Дальше
+- MCAR — случайно; MAR — зависит от известного; MNAR — от самого значения (богатые не пишут доход) :: Виды пропусков: последний нельзя просто заполнить средним
+- ydata-profiling, sweetviz, D-Tale, missingno, great_tables, polars.DataFrame.describe() :: Готовые отчёты
+@ project
+# Полный порядок проекта
+- цель и мера → данные → простое решение → проверка без утечки → признаки → модели → разбор ошибок → порог и калибровка → объяснение → выпуск → наблюдение :: CRISP-DM по-человечески: по кругу, а не один раз
+- README, requirements или uv.lock, src/, notebooks/, tests/, data/ (не в git), configs/, models/, Makefile, Dockerfile, model card, datasheet :: Что лежит в хорошем проекте
+- Kaggle, UCI, OpenML, Hugging Face Datasets, data.gov, Росстат, Google Dataset Search, Common Crawl, Wikipedia dumps :: Где взять данные
+- закон о личных данных, лицензия данных и моделей, справедливость, безопасность, ошибки и кто отвечает :: Проверить до выпуска
+@ career
+# Все темы собеседования
+- массивы, словарь, два указателя, окно, стек, очередь, куча, двоичный поиск, деревья, графы (BFS, DFS), динамика, жадные, сортировки, префиксные суммы :: Код: 100–150 задач по темам
+- написать с нуля: линейная и логистическая регрессия, k-means, KNN, дерево, softmax и ошибка, внимание, свёртка, BPE, NMS, AUC, бутстреп :: Без библиотек, с проверкой
+- смещение и разброс, регуляризация, утечка, дисбаланс, метрики, бустинг против леса, градиенты, BatchNorm, трансформер, LoRA, RAG :: Теория: объяснить простыми словами за две минуты
+- A/B: гипотеза, мощность, размер, подглядывание, множественные проверки, новизна, сеть между группами, CUPED :: Опыты
+- ситуация → задача → действие → результат в цифрах; ошибка и чему научила; спор в команде :: Рассказ о себе (STAR)
+- аналитик, учёный по данным, ML-инженер, MLOps, инженер данных, исследователь, AI-инженер :: Кто чем занят: вопросы у всех разные
+@ ps-stats
+# Планирование опытов
+- контроль, случайность, повторение, блоки, стратификация, двойная слепота, факторный план :: Без случайного распределения разница не доказывает причину
+- смешивающий признак, парадокс Симпсона, отбор выживших, возврат к среднему, перебор гипотез :: Ошибки вывода
+- DAG, back-door, matching, propensity score, difference-in-differences, инструментальная переменная, разрыв, синтетический контроль, uplift; DoWhy, EconML, CausalImpact :: Причина без опыта
+- априорное × правдоподобие → апостериорное; Beta-Binomial, Normal-Normal, Gamma-Poisson; MCMC, NUTS, VI; R-hat < 1,01, ESS; PyMC, Stan, NumPyro :: Байесовский подход целиком
+@ gradient
+# Все оптимизаторы: формулы
+- SGD: w −= η·g; импульс: v = βv + g, w −= η·v; Нестеров: градиент считают в точке после толчка :: g — градиент пачки, η — скорость, β обычно 0,9
+- AdaGrad: s += g², w −= η·g/√(s + ε); RMSProp: s = βs + (1 − β)g²; Adadelta: без η :: Свой шаг каждому весу. У AdaGrad шаг только падает
+- Adam: m = β₁m + (1 − β₁)g, v = β₂v + (1 − β₂)g², m̂ = m/(1 − β₁ᵗ), v̂ = v/(1 − β₂ᵗ), w −= η·m̂/(√v̂ + ε) :: Импульс и свой шаг вместе; β₁ = 0,9, β₂ = 0,999. Деление исправляет нулевой старт
+- AdamW: ещё w −= η·λ·w отдельно от градиента; NAdam, RAdam, AdaMax, AMSGrad, Lion, LAMB, LARS, Adafactor, Muon, Sophia, Shampoo :: AdamW — выбор для трансформеров; LAMB и LARS — огромные пачки; Adafactor экономит память; Muon — для матриц весов
+- Ньютон: w −= H⁻¹g; BFGS и L-BFGS: приближают H⁻¹; сопряжённые градиенты; координатный спуск; проксимальный (для L1) :: Мало данных и гладкая функция: быстрее обычного спуска
+# Все методы на одной задаче
+! f = lambda w: w[0] ** 2 + 20 * w[1] ** 2; g = lambda w: np.array([2 * w[0], 40 * w[1]])
+def идти(шаг, n=60):⏎    w, s = np.array([5.0, 1.0]), {}⏎    for t in range(1, n + 1): w = w - шаг(g(w), s, t)⏎    return round(float(f(w)), 5)⏎def импульс(d, s, t): s["v"] = 0.8 * s.get("v", 0) + d; return 0.02 * s["v"]⏎def rms(d, s, t): s["s"] = 0.9 * s.get("s", 0) + 0.1 * d ** 2; return 0.1 * d / (np.sqrt(s["s"]) + 1e-8)⏎def adam(d, s, t):⏎    s["m"] = 0.9 * s.get("m", 0) + 0.1 * d; s["v"] = 0.999 * s.get("v", 0) + 0.001 * d ** 2⏎    return 0.3 * s["m"] / (1 - 0.9 ** t) / (np.sqrt(s["v"] / (1 - 0.999 ** t)) + 1e-8)⏎{"спуск": идти(lambda d, s, t: 0.04 * d), "импульс": идти(импульс), "RMSProp": идти(rms), "Adam": идти(adam), "Ньютон": идти(lambda d, s, t: d / [2, 40], 1)} :: Вытянутый овраг, старт с ошибки 45, 60 шагов. Ньютон попал в минимум за один шаг: функция квадратичная
+# Все настройки SGDClassifier и SGDRegressor
+- loss= "hinge", "log_loss", "modified_huber", "squared_hinge", "perceptron"; "squared_error", "huber", "epsilon_insensitive", "squared_epsilon_insensitive" :: Одна модель — много методов: SVM, логистическая, регрессии
+- penalty="l2", "l1", "elasticnet"; alpha=1e-4, l1_ratio, max_iter=1000, tol=1e-3, early_stopping, n_iter_no_change=5, average=True, partial_fit(X, y, classes=…) :: Штраф, остановка, усреднение весов, обучение кусками
+- learning_rate= "optimal", "constant", "invscaling", "adaptive"; eta0, power_t :: Как меняется шаг. Сначала масштабируйте признаки!
+@ regular
+# Все виды регуляризации
+- L2: λΣw²; L1: λΣ|w|; Elastic Net: λ(ρΣ|w| + (1 − ρ)Σw²/2); групповой: λΣ‖w группы‖; L0: число весов; max-norm: ‖w‖ ≤ c :: Все штрафы за веса
+- ранняя остановка, больше данных, аугментация, шум, dropout, DropPath, label smoothing, MixUp, усреднение моделей, общие веса, меньше признаков, проще модель :: Всё, что ещё снижает переобучение
+- L2 = нормальное априорное на веса; L1 = Лапласа :: Байесовский взгляд: штраф — это ожидание маленьких весов
+- гребневая: w = (XᵀX + λI)⁻¹Xᵀy; Lasso (перпендикулярные признаки): w = sign(w₀)·max(|w₀| − λ, 0) :: Готовые ответы: видно, почему L1 даёт ровно ноль
+# Как веса меняются со штрафом
+! from sklearn.linear_model import Ridge, Lasso, ElasticNet, lasso_path; r = np.random.default_rng(0); X = r.normal(size=(100, 4)); X[:, 3] = X[:, 0] + r.normal(0, 0.05, 100); y = 3 * X[:, 0] - 2 * X[:, 1] + r.normal(0, 0.5, 100)
+{a: Ridge(a).fit(X, y).coef_.round(2).tolist() for a in (0.01, 10, 1000)} :: L2: все веса меньше, но не ноль; у двойников (1-й и 4-й) поровну
+{a: Lasso(a).fit(X, y).coef_.round(2).tolist() for a in (0.01, 0.5, 2.0)} :: L1: лишние ровно ноль; из двойников берёт одного
+ElasticNet(0.5, l1_ratio=0.5).fit(X, y).coef_.round(2), lasso_path(X, y, alphas=[2.0, 0.5, 0.01])[1].T.round(2) :: Вместе; весь путь сразу
+@ svm
+# Все ядра и настройки
+- kernel= "linear": x·z; "poly": (γx·z + r)ᵈ; "rbf": exp(−γ‖x − z‖²); "sigmoid": tanh(γx·z + r); "precomputed"; своя функция :: rbf — по умолчанию
+- C=1.0 (меньше — шире полоса), gamma="scale", "auto", число (больше — извилистее), degree=3, coef0=0, class_weight, probability=False, decision_function_shape="ovr", cache_size=200, tol, max_iter, epsilon (SVR), nu (NuSVC) :: Все настройки SVC. Перебирайте C и gamma по степеням десяти
+! from sklearn.svm import SVC; from sklearn.datasets import make_moons; from sklearn.model_selection import cross_val_score as cv; X, y = make_moons(300, noise=0.25, random_state=0)
+{k: round(cv(SVC(kernel=k), X, y).mean(), 3) for k in ("linear", "poly", "rbf", "sigmoid")} :: Точность четырёх ядер на «полумесяцах»
+{(C, g): round(cv(SVC(C=C, gamma=g), X, y).mean(), 3) for C in (0.1, 10) for g in (0.1, 1, 100)} :: Слишком большая gamma портит: модель запоминает точки
+m = SVC().fit(X, y); m.support_vectors_.shape, m.n_support_, m.dual_coef_.shape, m.decision_function(X[:2]), m.support_[:3], m.intercept_ :: Что внутри: опорные точки, их веса, расстояние до границы
+from sklearn.svm import l1_min_c, OneClassSVM; l1_min_c(X, y), OneClassSVM(nu=0.1).fit(X).predict(X[:5]) :: Наименьшее C, при котором L1 оставит хоть один вес; SVM для выбросов
+- цель: min ½‖w‖² + CΣξᵢ при yᵢ(w·xᵢ + b) ≥ 1 − ξᵢ; двойственная: max Σαᵢ − ½ΣΣαᵢαⱼyᵢyⱼK(xᵢ,xⱼ), 0 ≤ αᵢ ≤ C; ширина полосы 2/‖w‖ :: Все формулы; hinge = max(0, 1 − y·f(x))
+# Наивный Байес: все настройки
+- GaussianNB(var_smoothing=1e-9, priors=None), MultinomialNB(alpha=1.0, fit_prior=True), BernoulliNB(binarize=0.0), ComplementNB(norm=False), CategoricalNB(min_categories=None); partial_fit у всех :: alpha — сглаживание Лапласа: невиданное слово не обнулит вероятность
+@ trees
+# Дерево: все настройки и внутренности
+- criterion= "gini": 1 − Σp², "entropy" и "log_loss": −Σp·log₂p; для чисел "squared_error", "friedman_mse", "absolute_error", "poisson" :: По чему выбирают вопрос; прирост = было − среднее по детям
+- max_depth, min_samples_split=2, min_samples_leaf=1, min_weight_fraction_leaf=0, max_features, max_leaf_nodes, min_impurity_decrease=0, ccp_alpha=0, splitter="best"/"random", class_weight, monotonic_cst :: Все настройки. Проще всего — min_samples_leaf и max_depth; ccp_alpha подрезает готовое дерево
+! from sklearn.tree import DecisionTreeClassifier, export_text; from sklearn.datasets import load_iris; X, y = load_iris(return_X_y=True); m = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+m.get_depth(), m.get_n_leaves(), m.tree_.node_count, m.tree_.feature, m.tree_.threshold, m.tree_.impurity, m.tree_.children_left, m.tree_.n_node_samples :: Дерево массивами: номер признака и порог каждого узла; −2 — лист
+m.apply(X[:3]), m.decision_path(X[:1]).indices, m.predict_proba(X[:1]), m.feature_importances_, export_text(m) :: Номер листа, путь, доли классов в листе, важность, правила
+p = m.cost_complexity_pruning_path(X, y); p.ccp_alphas, p.impurities, DecisionTreeClassifier(ccp_alpha=0.05).fit(X, y).get_n_leaves() :: Подрезка: чем больше alpha, тем меньше листьев
+g = lambda p: 1 - sum(q * q for q in p); h = lambda p: -sum(q * math.log2(q) for q in p if q); g([0.5, 0.5]), h([0.5, 0.5]), g([0.5, 0.5]) - 0.5 * g([0.8, 0.2]) - 0.5 * g([0.2, 0.8]) :: Меры руками и прирост от вопроса
+- ID3, C4.5, C5.0, CART, CHAID, MARS, условные деревья, косые деревья, оптимальные деревья (GOSDT) :: Алгоритмы; в scikit-learn — CART
+# Соседи: все настройки
+- n_neighbors=5, weights="uniform", "distance" или функция; algorithm="auto", "brute", "kd_tree", "ball_tree"; metric="minkowski", p=2, "manhattan", "cosine", "haversine" (координаты), "hamming", "nan_euclidean"; leaf_size=30, radius :: Все настройки. Масштабируйте признаки
+! from sklearn.neighbors import KNeighborsClassifier as K; from sklearn.datasets import load_wine; from sklearn.preprocessing import scale; from sklearn.model_selection import cross_val_score as cv; X, y = load_wine(return_X_y=True)
+cv(K(), X, y).mean(), cv(K(), scale(X), y).mean(), {k: round(cv(K(k), scale(X), y).mean(), 3) for k in (1, 5, 15, 75)} :: Без масштаба и с ним; малое k — шумно, большое — грубо
+m = K(3).fit(X, y); m.kneighbors(X[:1]), m.kneighbors_graph(X[:1]).indices, m.predict_proba(X[:1]) :: Расстояния и номера соседей, доли классов

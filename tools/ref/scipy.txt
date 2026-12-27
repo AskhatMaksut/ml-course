@@ -1,0 +1,131 @@
+@ ps-dist
+# Методы любого распределения
+! from scipy import stats as st; d = st.norm(100, 15)
+d.pdf(100), d.logpdf(100), st.poisson(3).pmf(2), st.poisson(3).logpmf(2) :: Плотность и вероятность значения, их логарифмы
+d.cdf(115), d.logcdf(115), d.sf(115), d.logsf(115) :: Доля не больше; доля больше (точнее, чем 1 − cdf, в хвосте)
+d.ppf(0.95), d.isf(0.05), d.interval(0.95), d.support() :: Квантиль; он же от хвоста; середина в 95 %; границы возможных значений
+d.mean(), d.median(), d.var(), d.std(), d.stats("mvsk"), d.moment(2), d.entropy(), d.expect(lambda x: x ** 2) :: Итоги; моменты; энтропия; среднее любой функции
+d.rvs(3, random_state=0), st.norm.fit([98, 105, 120]), st.fit(st.norm, [98, 105, 120], {"loc": (0, 200), "scale": (1, 50)}).params :: Случайные; подгонка параметров; подгонка с границами
+st.rv_histogram(np.histogram([1, 2, 2, 3], bins=3)).cdf(2), st.gaussian_kde([1, 2, 2, 3]).pdf(2)[0], st.rv_discrete(values=([1, 2], [0.3, 0.7])).mean() :: Распределение из своих данных: из гистограммы, сглаженное, из таблицы вероятностей
+# Непрерывные: для чего какое
+! from scipy import stats as st
+[round(float(x.mean()), 3) for x in (st.norm(), st.uniform(), st.expon(), st.gamma(2), st.erlang(2), st.beta(2, 5), st.lognorm(1), st.chi2(3), st.chi(3))] :: Измерения; равные шансы; время до события; сумма таких времён; доли; доходы; сумма квадратов и её корень
+[round(float(x.ppf(0.95)), 3) for x in (st.t(5), st.cauchy(), st.f(3, 10), st.nct(5, 1), st.ncx2(3, 1), st.ncf(3, 10, 1), st.studentized_range(3, 10))] :: Для проверок: t, Коши (нет среднего), F; со сдвигом — для мощности; размах для Тьюки
+[round(float(x.median()), 3) for x in (st.laplace(), st.laplace_asymmetric(2), st.logistic(), st.genlogistic(2), st.hypsecant(), st.gennorm(1), st.skewnorm(3), st.skewcauchy(0.5), st.exponnorm(1), st.norminvgauss(1, 0.5), st.genhyperbolic(1, 1, 0), st.crystalball(2, 3), st.johnsonsu(1, 1), st.johnsonsb(1, 1), st.jf_skew_t(3, 5))] :: Похожие на колокол, но с острым пиком, тяжёлыми хвостами или перекосом: доходности, ошибки измерений
+[round(float(x.median()), 3) for x in (st.weibull_min(1.5), st.weibull_max(1.5), st.exponweib(1, 2), st.exponpow(2), st.dweibull(2), st.invweibull(2), st.gompertz(1), st.fatiguelife(1), st.genexpon(1, 1, 1), st.gengamma(2, 1), st.fisk(2), st.burr(2, 1), st.burr12(2, 1), st.mielke(2, 2))] :: Сроки службы и выживаемость: Вейбулл, Гомпертц (старение), усталость, лог-логистическое (fisk), Бёрр
+[round(float(x.median()), 3) for x in (st.gumbel_r(), st.gumbel_l(), st.genextreme(0.1), st.genpareto(0.1), st.pareto(3), st.lomax(3), st.powerlaw(2), st.loggamma(1), st.loglaplace(2), st.levy(), st.levy_l())] :: Крайности и хвосты: наибольшее за год (паводки), превышения порога, богатство
+[round(float(x.median()), 3) for x in (st.halfnorm(), st.halfcauchy(), st.halflogistic(), st.halfgennorm(1), st.genhalflogistic(0.5), st.foldnorm(1), st.foldcauchy(1), st.truncnorm(-1, 1), st.truncexpon(2), st.truncpareto(2, 5), st.truncweibull_min(2, 0, 1))] :: Половинки, сложенные и обрезанные: для разбросов и величин с границами
+[round(float(x.median()), 3) for x in (st.invgamma(3), st.invgauss(1), st.recipinvgauss(1), st.geninvgauss(1, 1), st.betaprime(2, 3), st.loguniform(0.01, 1), st.reciprocal(0.01, 1), st.gausshyper(2, 3, 1, 0.5), st.gibrat(), st.powernorm(2), st.powerlognorm(2, 1), st.pearson3(1), st.moyal(), st.argus(1))] :: Для байесовских дисперсий; loguniform — лучший выбор для поиска скорости обучения
+[round(float(x.median()), 3) for x in (st.triang(0.5), st.trapezoid(0.2, 0.8), st.arcsine(), st.semicircular(), st.anglit(), st.cosine(), st.rdist(3), st.bradford(1), st.uniform(2, 3), st.dgamma(2), st.irwinhall(3), st.tukeylambda(0.1), st.kappa3(1), st.kappa4(0.1, 0.1))] :: С границами и простой формы: оценка «мин — вероятно — макс», сумма равномерных
+[round(float(x.median()), 3) for x in (st.rayleigh(), st.rice(1), st.maxwell(), st.nakagami(1), st.vonmises(2), st.vonmises_line(2), st.wrapcauchy(0.5), st.wald(), st.rel_breitwigner(2), st.kstwobign(), st.ksone(10), st.kstwo(10))] :: Длина случайного вектора, скорости молекул, сигналы, углы, время до порога, критерий Колмогорова
+- st.levy_stable(1.5, 0), st.multivariate_normal([0, 0], C), st.multivariate_t, st.dirichlet([1, 1]), st.wishart(5, C), st.invwishart(5, C), st.matrix_normal, st.ortho_group, st.special_ortho_group, st.random_correlation, st.uniform_direction, st.vonmises_fisher :: Устойчивые; для векторов и матриц: ковариации, повороты, направления
+# Целочисленные: для чего какое
+! from scipy import stats as st
+[float(x.pmf(2)) for x in (st.bernoulli(0.3), st.binom(10, 0.3), st.poisson(3), st.geom(0.3), st.nbinom(3, 0.5), st.hypergeom(20, 5, 4), st.nhypergeom(20, 5, 2), st.randint(1, 7))] :: Да/нет; успехов из n; событий за время; первый успех; неудач до r-го; выбор без возврата; кубик
+[float(x.pmf(2)) for x in (st.betabinom(10, 2, 3), st.betanbinom(3, 2, 3), st.skellam(3, 2), st.zipf(2), st.zipfian(2, 10), st.logser(0.5), st.yulesimon(2), st.boltzmann(1, 5), st.planck(1), st.dlaplace(1), st.nchypergeom_fisher(20, 5, 4, 2), st.nchypergeom_wallenius(20, 5, 4, 2))] :: Доля сама случайна; разность двух счётчиков (счёт матча); частоты слов; выбор с неравными шансами
+@ ps-stats
+# Описание данных: scipy.stats
+! from scipy import stats as st; x = np.array([1, 2, 2, 3, 4, 20])
+st.describe(x), st.iqr(x), st.median_abs_deviation(x), st.sem(x), st.variation(x) :: Всё сразу; размах середины; устойчивый разброс; ошибка среднего; разброс в долях среднего
+st.skew(x), st.kurtosis(x), st.moment(x, 2), st.kstat(x, 2), st.kstatvar(x, 1), st.mode(x) :: Перекос, хвосты (0 у нормального), моменты и их несмещённые оценки, частое
+st.gmean(x), st.hmean(x), st.pmean(x, 2), st.gstd(x), st.trim_mean(x, 0.2), st.expectile(x, 0.5) :: Средние: для множителей, скоростей, степенное; усечённое — не боится выброса 20
+st.zscore(x), st.zmap([5], x), st.gzscore(x), st.rankdata([10, 20, 20]), st.percentileofscore(x, 3), st.scoreatpercentile(x, 50) :: Стандартные оценки; относительно другой выборки; места; какой это процентиль и обратно
+st.tmean(x, (0, 10)), st.tstd(x, (0, 10)), st.tvar(x, (0, 10)), st.tsem(x, (0, 10)), st.tmin(x, 2), st.tmax(x, 10) :: Итоги только в границах
+st.trimboth(x, 0.2), st.trim1(x, 0.2), st.sigmaclip(x, 2, 2).clipped, st.mstats.winsorize(x, (0, 0.2)).tolist() :: Отбросить края; один край; повторять отсечение по σ; прижать крайние к границе
+st.entropy([0.5, 0.5], base=2), st.entropy([0.9, 0.1], [0.5, 0.5]), st.differential_entropy(np.arange(20.0)) :: Энтропия в битах; с двумя аргументами — расстояние KL; для непрерывных
+st.binned_statistic([1, 2, 8], [10, 20, 30], "mean", bins=2).statistic, st.binned_statistic_2d([0, 1], [0, 1], [5, 6], bins=2).statistic, st.binned_statistic_dd(np.eye(2), [1, 2], bins=2).statistic.shape :: Итог в корзинах: средний чек по возрастам
+st.cumfreq(x, 3).cumcount, st.relfreq(x, 3).frequency, st.ecdf(x).cdf.probabilities, st.find_repeats(x).values :: Накопленные и относительные частоты; доля не больше; повторы
+st.circmean([350, 10], high=360), st.circstd([350, 10], high=360), st.circvar([350, 10], high=360), st.directional_stats([[1, 0], [0, 1]]).mean_direction :: Углы и часы: среднее от 350° и 10° — это 0°, а не 180°
+# Связь двух величин
+! from scipy import stats as st; x = np.arange(8.0); y = np.array([1, 3, 2, 5, 4, 7, 6, 30.0])
+st.pearsonr(x, y), st.spearmanr(x, y).statistic, st.kendalltau(x, y).statistic, st.weightedtau(x, y).statistic, st.somersd(x, y).statistic :: Прямолинейная; по местам (выброс 30 не мешает); по парам; с весом верха списка; несимметричная
+st.pointbiserialr([0, 0, 1, 1], [1, 2, 5, 6]).statistic, st.linregress(x, y).slope, st.theilslopes(y, x).slope, st.siegelslopes(y, x).slope :: «Да/нет» с числом; наклон прямой; два устойчивых наклона — медианы по парам
+- st.multiscale_graphcorr(x, y), st.chatterjeexi(x, y) :: Любая зависимость, не только возрастание
+st.wasserstein_distance([0, 1], [5, 6]), st.wasserstein_distance_nd([[0, 0]], [[3, 4]]), st.energy_distance([0, 1], [5, 6]) :: Расстояние между выборками: сдвиг данных в работе
+@ ps-test
+# Сравнить средние и медианы
+! from scipy import stats as st; r = np.random.default_rng(0); a = r.normal(0, 1, 40); b = r.normal(0.8, 2, 40); c = r.normal(0.2, 1, 40); P = lambda t: float(f"{t.pvalue:.3g}")
+P(st.ttest_ind(a, b, equal_var=False)), P(st.ttest_rel(a, b)), P(st.ttest_1samp(a, 0)), P(st.ttest_ind_from_stats(5, 1, 30, 6, 1, 30)) :: Две группы (Уэлч: всегда equal_var=False); те же люди до и после; с числом; только по итогам
+P(st.mannwhitneyu(a, b)), P(st.ranksums(a, b)), P(st.brunnermunzel(a, b)), P(st.wilcoxon(a, b)), P(st.median_test(a, b)) :: По местам: чаще ли одна больше другой. ranksums — то же без поправки; brunnermunzel при разном разбросе; wilcoxon — для пар
+P(st.f_oneway(a, b, c)), P(st.alexandergovern(a, b, c)), P(st.kruskal(a, b, c)), P(st.friedmanchisquare(a, b, c)) :: Три и больше групп: обычный; при разном разбросе; по местам; повторные измерения
+np.round(st.tukey_hsd(a, b, c).pvalue, 3), np.round(st.dunnett(b, c, control=a).pvalue, 3) :: Какие именно пары отличаются; каждая против одной контрольной
+P(st.page_trend_test([[1, 2, 3], [1, 3, 4], [2, 3, 5]])), P(st.logrank([5, 6, 8], [1, 2, 3])) :: Есть ли порядок «чем дальше, тем больше»; сравнить сроки (выживаемость)
+# Сравнить разбросы
+! from scipy import stats as st; r = np.random.default_rng(0); a = r.normal(0, 1, 40); b = r.normal(0, 2, 40); P = lambda t: float(f"{t.pvalue:.3g}")
+P(st.levene(a, b)), P(st.fligner(a, b)), P(st.bartlett(a, b)), P(st.ansari(a, b)), P(st.mood(a, b)), st.obrientransform(a, b)[0].shape :: levene надёжен; bartlett только для нормальных; ansari и mood по местам
+# Похожи ли распределения
+! from scipy import stats as st; r = np.random.default_rng(0); a = r.normal(0, 1, 200); b = r.exponential(1, 200); P = lambda t: float(f"{t.pvalue:.3g}")
+P(st.kstest(b, "norm")), P(st.ks_1samp(b, st.norm.cdf)), P(st.ks_2samp(a, b)), P(st.cramervonmises(b, "norm")), P(st.cramervonmises_2samp(a, b)), P(st.epps_singleton_2samp(a, b)), P(st.bws_test(a[:20], b[:20])) :: С образцом и между двумя выборками. На больших данных найдут любую мелочь: смотрите на величину отличия
+P(st.shapiro(a)), P(st.normaltest(b)), P(st.jarque_bera(b)), P(st.skewtest(b)), P(st.kurtosistest(b)), st.anderson(b).statistic > 5, st.anderson_ksamp([a, b]).statistic > 5 :: Нормально ли: по местам, по перекосу и хвостам. График квантилей полезнее числа
+P(st.goodness_of_fit(st.norm, b[:30], n_mc_samples=99, random_state=0)), P(st.quantile_test(a, q=0, p=0.5)) :: Проверка с подгонкой параметров; равна ли медиана числу
+# Доли и таблицы
+! from scipy import stats as st; T = [[30, 70], [45, 55]]; P = lambda t: float(f"{t.pvalue:.3g}")
+P(st.binomtest(60, 100, 0.5)), st.binomtest(60, 100).proportion_ci(), P(st.poisson_means_test(20, 100, 35, 100)) :: Доля против числа с интервалом; два потока событий
+P(st.chi2_contingency(T)), P(st.fisher_exact(T)), P(st.barnard_exact(T)), P(st.boschloo_exact(T)), P(st.chisquare([18, 22, 20])), P(st.power_divergence([18, 22, 20], lambda_="log-likelihood")) :: Связаны ли строки и столбцы; точные для малых чисел (Барнард мощнее Фишера); частоты против ожидаемых
+st.contingency.association([[30, 70], [45, 55]], method="cramer"), st.contingency.relative_risk(30, 100, 45, 100).relative_risk, st.contingency.odds_ratio(T).statistic, st.contingency.crosstab(["а", "б"], ["x", "x"]).count :: Сила связи; во сколько раз выше риск; отношение шансов
+# Перестановки, бутстреп, поправки
+! from scipy import stats as st; r = np.random.default_rng(0); a = r.normal(0, 1, 40); b = r.normal(0.8, 1, 40)
+st.bootstrap((a,), np.median, random_state=0).confidence_interval :: Интервал для любой величины
+st.permutation_test((a, b), lambda x, y, axis: x.mean(axis) - y.mean(axis), vectorized=True, n_resamples=999, random_state=0).pvalue, st.monte_carlo_test(a, st.norm.rvs, np.mean, n_resamples=999).pvalue > 0.01 :: Перемешать группы 999 раз; сравнить с выборками из модели
+st.false_discovery_control([0.01, 0.02, 0.04, 0.5]), st.combine_pvalues([0.04, 0.06, 0.1]).pvalue :: Поправка на число проверок (Бенджамини — Хохберг); объединить независимые исследования
+st.bayes_mvs(a)[0].minmax, [round(float(d.mean()), 3) for d in st.mvsdist(a)] :: Интервалы и распределения среднего, дисперсии и σ. st.power (SciPy 1.15+) считает мощность моделированием
+st.sobol_indices(func=lambda x: x[0] + 2 * x[1], n=1024, dists=[st.uniform(), st.uniform()], random_state=0).first_order :: Какая доля разброса ответа от каждого входа
+st.qmc.Sobol(2, seed=0).random(4), st.qmc.LatinHypercube(2, seed=0).random(2).shape, st.qmc.Halton(2, seed=0).random(2).shape, st.qmc.discrepancy([[0.1, 0.2], [0.8, 0.7]]) :: Равномернее случайных: для поиска параметров и интегралов
+# Преобразовать к нормальному виду
+! from scipy import stats as st; x = np.random.default_rng(0).lognormal(0, 1, 200)
+st.boxcox(x)[1], st.boxcox_normmax(x), st.boxcox_llf(0, x), st.yeojohnson(x)[1], st.yeojohnson_normmax(x), st.yeojohnson_llf(0, x) :: Подобрать степень: около 0 — значит, логарифм. yeojohnson работает и с отрицательными
+st.boxcox_normplot(x, -1, 1, N=3)[1], st.yeojohnson_normplot(x, -1, 1, N=3)[1], st.ppcc_max(x) , st.ppcc_plot(x, 0, 1, N=3)[1], st.probplot(x)[1][2] :: Данные для графика выбора степени; прямая квантилей: 1 — идеально нормально
+st.norm.rvs(size=2, random_state=0), st.tiecorrect([1, 2.5, 2.5]), st.rvs_ratio_uniforms(st.norm.pdf, np.sqrt(st.norm.pdf(0)), -0.9, 0.9, size=2, random_state=0) :: Служебные: поправка на равные места, случайные числа по любой плотности
+@ la-systems
+# scipy.linalg: решение систем
+! from scipy import linalg as sl; A = np.array([[4.0, 1, 0], [1, 3, 1], [0, 1, 2]]); b = np.array([1.0, 2, 3])
+sl.solve(A, b), sl.solve(A, b, assume_a="pos"), sl.inv(A).shape, sl.det(A), sl.lstsq(A, b)[0], sl.pinv(A).shape, sl.pinvh(A).shape :: Как в NumPy, но можно сказать, что матрица особая: будет быстрее
+f = sl.lu_factor(A); sl.lu_solve(f, b), sl.lu(A)[2] :: Разложить один раз и решать для многих b
+c = sl.cho_factor(A); sl.cho_solve(c, b), sl.cholesky(A, lower=True) :: То же для симметричных положительных: вдвое быстрее
+sl.solve_triangular(np.tril(A), b, lower=True), sl.solve_banded((1, 1), [[0, 1, 1], [4, 3, 2], [1, 1, 0]], b), sl.solveh_banded([[0, 1, 1], [4, 3, 2]], b) :: Треугольная и ленточная: за n шагов вместо n³
+sl.solve_toeplitz([2, 1, 0], b), sl.solve_circulant([3, 1, 0], b), sl.matmul_toeplitz([2, 1, 0], b), sl.cholesky_banded([[0, 1, 1], [4, 3, 2]]).shape, sl.cho_solve_banded((sl.cholesky_banded([[0, 1, 1], [4, 3, 2]]), False), b) :: Одинаковые диагонали (временные ряды), по кругу
+sl.solve_sylvester(A, A, np.eye(3)).shape, sl.solve_lyapunov(A, np.eye(3)).shape, sl.solve_continuous_lyapunov(A, np.eye(3)).shape, sl.solve_discrete_lyapunov(A / 9, np.eye(3)).shape, sl.solve_continuous_are(A, np.eye(3), np.eye(3), np.eye(3)).shape, sl.solve_discrete_are(A, np.eye(3), np.eye(3), np.eye(3)).shape :: Уравнения AX + XB = C, Ляпунова и Риккати: теория управления
+# scipy.linalg: разложения
+! from scipy import linalg as sl; A = np.array([[4.0, 1], [1, 3]]); R = np.array([[1.0, 2], [3, 4], [5, 6]])
+sl.eigh(A, subset_by_index=[1, 1]), sl.eigh(A, np.diag([1, 2]))[0], sl.eig(A)[0], sl.eigvals(A), sl.eigvalsh(A) :: Только наибольшее; обобщённая задача Av = λBv (LDA, CSP); остальные как в NumPy
+sl.eigh_tridiagonal([2, 2], [1])[0], sl.eigvalsh_tridiagonal([2, 2], [1]), sl.eig_banded([[0, 1], [4, 3]])[0], sl.eigvals_banded([[0, 1], [4, 3]]) :: Для трёхдиагональных и ленточных
+sl.svd(R, full_matrices=False)[1], sl.svdvals(R), sl.diagsvd([1, 2], 3, 2), sl.orth(R).shape, sl.null_space([[1, 1]]) :: Сингулярное; матрица из чисел; базис столбцов; решения Ax = 0
+sl.qr(R, mode="economic")[1], sl.qr(R, pivoting=True)[2], sl.rq(A)[0].shape, sl.qr_multiply(R, np.eye(3))[0].shape, sl.polar(A)[0], sl.ldl(A)[1] :: QR; с выбором важных столбцов; поворот × растяжение; LDLᵀ для любых симметричных
+q, r = sl.qr(A); sl.qr_insert(q, r, np.array([1.0, 1]), 0)[1].shape, sl.qr_delete(q, r, 0)[1].shape, sl.qr_update.__name__ :: Обновить разложение, добавив или убрав строку, без пересчёта
+sl.schur(A)[0], sl.rsf2csf(*sl.schur(A))[0].shape, sl.hessenberg(A), sl.qz(A, A)[0].shape, sl.ordqz(A, A)[0].shape, sl.cdf2rdf(*sl.eig(A))[0].shape, sl.cossin(np.eye(4), p=2, q=2)[0].shape :: Редкие формы: Шура, Хессенберга, пары матриц
+sl.orthogonal_procrustes(R, R)[0], sl.subspace_angles([[1], [0]], [[1], [1]]), sl.clarkson_woodruff_transform(R, 2, seed=0).shape :: Лучший поворот одного набора точек на другой; угол между подпространствами; случайное сжатие
+# scipy.linalg: функции от матрицы и особые матрицы
+! from scipy import linalg as sl; A = np.array([[4.0, 1], [1, 3]])
+sl.expm(A), sl.logm(A), sl.sqrtm(A), sl.fractional_matrix_power(A, 0.5) :: Экспонента, логарифм, корень именно матрицы: np.exp(A) считает поэлементно, это другое
+[f(A).shape for f in (sl.sinm, sl.cosm, sl.tanm, sl.sinhm, sl.coshm, sl.tanhm, sl.signm)], sl.funm(A, np.exp).shape, sl.expm_frechet(A, A)[0].shape, sl.expm_cond(A) :: Синус и другие функции матрицы; производная экспоненты
+sl.toeplitz([1, 2, 3]), sl.circulant([1, 2, 3]), sl.hankel([1, 2, 3]), sl.block_diag([[1]], [[2, 3]]) :: Одинаковые диагонали; по кругу; побочные; из блоков
+sl.convolution_matrix([1, 2], 3), sl.dft(2).real, sl.hadamard(2), sl.helmert(2), sl.companion([1, -3, 2]), sl.leslie([0, 2], [0.5]) :: Свёртка как матрица; Фурье; ±1 для планов опытов; многочлен; рост популяции
+sl.hilbert(2), sl.invhilbert(2), sl.pascal(3), sl.invpascal(2), sl.fiedler([1, 3]), sl.fiedler_companion([1, -3, 2]).shape, sl.khatri_rao(A, A).shape :: Для проверок: Гильберта — почти вырожденная
+sl.norm(A), sl.bandwidth(A), sl.issymmetric(A), sl.ishermitian(A), sl.matrix_balance(A)[0].shape :: Норма, ширина ленты, симметрична ли
+- sl.get_blas_funcs, sl.get_lapack_funcs, sl.find_best_blas_type :: Прямой доступ к библиотекам BLAS и LAPACK
+@ ma-extremum
+# scipy.optimize: минимум функции
+! from scipy import optimize as O; f = lambda v: (v[0] - 1) ** 2 + 10 * (v[1] - v[0] ** 2) ** 2; g = lambda v: np.array([2 * (v[0] - 1) - 40 * v[0] * (v[1] - v[0] ** 2), 20 * (v[1] - v[0] ** 2)])
+r = O.minimize(f, [0, 0]); r.x, r.fun, r.success, r.nit, type(r) is O.OptimizeResult :: Главная функция. Всегда проверяйте success
+[(m, O.minimize(f, [0, 0], method=m).nfev) for m in ("Nelder-Mead", "Powell", "CG", "BFGS", "L-BFGS-B", "TNC", "SLSQP", "COBYLA")] :: Методы и сколько вычислений функции понадобилось. Без производной надёжен Nelder-Mead, для многих переменных — L-BFGS-B
+[(m, O.minimize(f, [0, 0], jac=g, hess=O.BFGS() if m == "trust-constr" else (lambda v: np.array([[2 - 40 * (v[1] - 3 * v[0] ** 2), -40 * v[0]], [-40 * v[0], 20]])), method=m).nit) for m in ("Newton-CG", "trust-ncg", "trust-exact", "trust-krylov", "dogleg", "trust-constr") if m != "dogleg"] :: С производной и гессианом: шагов меньше
+O.minimize(f, [0, 0], bounds=O.Bounds([0, 0], [0.5, 2])).x, O.minimize(f, [0, 0], constraints=O.LinearConstraint([[1, 1]], ub=1)).x, O.minimize(f, [0, 0], constraints=O.NonlinearConstraint(lambda v: v[0] * v[1], -np.inf, 0.1)).x :: Границы; линейное и нелинейное ограничение
+r = O.minimize_scalar(lambda x: (x - 2) ** 2); r.x, O.minimize_scalar(lambda x: (x - 2) ** 2, bounds=(0, 1), method="bounded").x, O.brent(lambda x: (x - 2) ** 2), O.golden(lambda x: (x - 2) ** 2), O.fminbound(lambda x: (x - 2) ** 2, 0, 1), O.bracket(lambda x: (x - 2) ** 2)[0:3] :: Одна переменная. Остальные — старые отдельные функции
+O.check_grad(f, g, [0.5, 0.5]) < 1e-5, O.approx_fprime([0.5, 0.5], f, 1e-8), O.line_search(f, g, np.zeros(2), np.array([1.0, 0]))[0], O.rosen([1, 1]), O.rosen_der([1.0, 1]), O.rosen_hess([1, 1]).shape, O.rosen_hess_prod([1, 1], [1, 0]).shape :: Проверить свою производную; численная; длина шага; пробная функция Розенброка
+[h.__name__ for h in (O.fmin, O.fmin_bfgs, O.fmin_cg, O.fmin_l_bfgs_b, O.fmin_ncg, O.fmin_powell, O.fmin_slsqp, O.fmin_tnc, O.fmin_cobyla)], [k.__name__ for k in (O.BFGS, O.SR1, O.HessianUpdateStrategy, O.LbfgsInvHessProduct)] :: Старые имена тех же методов: в новом коде minimize; оценки гессиана
+# Глобальный минимум
+! from scipy import optimize as O; f = lambda v: v[0] ** 2 / 20 - np.cos(v[0]) + v[1] ** 2; B = [(-30, 30), (-5, 5)]
+O.minimize(f, [20, 1]).fun, O.differential_evolution(f, B, seed=0).fun, O.dual_annealing(f, B, seed=0).fun, O.shgo(f, B).fun, O.direct(f, B).fun, O.basinhopping(f, [20, 1], seed=0, stepsize=5).fun, O.brute(f, [(-30, 30), (-5, 5)], Ns=20)[0] :: Обычный поиск застрял в ближней яме, глобальные нашли −1: эволюция, отжиг, деление области, прыжки, перебор
+# Корни уравнений
+! from scipy import optimize as O; f = lambda x: x ** 3 - 2
+O.brentq(f, 0, 2), O.root_scalar(f, bracket=[0, 2]).root, O.brenth(f, 0, 2), O.ridder(f, 0, 2), O.bisect(f, 0, 2), O.toms748(f, 0, 2), O.newton(f, 1.0) :: Где функция равна нулю. На концах отрезка знаки должны быть разные
+O.root(lambda v: [v[0] + v[1] - 3, v[0] * v[1] - 2], [0, 5]).x, O.fsolve(lambda v: [v[0] + v[1] - 3, v[0] * v[1] - 2], [0, 5]), O.fixed_point(np.cos, 1.0), O.RootResults.__name__ :: Система нелинейных уравнений; x = cos x
+F = lambda v: np.array([v[0] + 0.1 * v[1] - 1, v[1] + 0.1 * v[0] ** 2 - 1]); [np.round(m(F, [0.5, 0.5]), 3).tolist() for m in (O.broyden1, O.broyden2, O.anderson, O.newton_krylov, O.diagbroyden)] :: Для огромных систем: без явной матрицы производных. Есть ещё linearmixing и excitingmixing, но они часто расходятся
+- O.BroydenFirst, O.KrylovJacobian, O.InverseJacobian, O.show_options("minimize"), O.linprog_verbose_callback :: Приближения матрицы производных; список настроек методов
+# Подгонка и линейные задачи
+! from scipy import optimize as O; x = np.arange(6.0); y = 3 * np.exp(-0.5 * x) + 1
+O.curve_fit(lambda x, a, b, c: a * np.exp(-b * x) + c, x, y, p0=[1, 1, 0])[0] :: Подобрать параметры своей формулы. Второй результат — ковариация: корень диагонали даёт погрешности
+O.least_squares(lambda p: p[0] * np.exp(-p[1] * x) + p[2] - y, [1, 1, 0], loss="soft_l1").x, O.leastsq(lambda p: p[0] * x + p[1] - y, [0, 0])[0] :: То же с устойчивостью к выбросам; старый вариант
+O.nnls([[1, 0], [1, 1]], [2, 1])[0], O.lsq_linear([[1, 0], [1, 1]], [2, 1], bounds=(0, 1)).x, O.isotonic_regression([1, 3, 2, 4]).x :: Веса не меньше нуля; в границах; неубывающая подгонка
+r = O.linprog([-3, -2], A_ub=[[1, 1], [2, 1]], b_ub=[4, 6]); r.x, -r.fun, O.milp([-3, -2], constraints=O.LinearConstraint([[1, 1], [2, 1]], ub=[4, 5.5]), integrality=1).x :: Линейная задача: план выпуска при запасах; с целыми числами
+O.linear_sum_assignment([[4, 1], [2, 3]]), O.quadratic_assignment(np.eye(2), np.eye(2)).fun :: Назначить работников на задачи с наименьшей суммой: так сопоставляют объекты в детекторах

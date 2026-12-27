@@ -71,9 +71,14 @@ function run(code,check,out,done){
 }
 window.courseRun=run;
 const sound=k=>dispatchEvent(new CustomEvent('course:sound',{detail:k}));
-// Справочник: строка = [код, пояснение, результат?], исходные данные = ['!', код]
-const item=r=>r[0]==='!'?`<pre class="set">${esc(r[1])}</pre>`:`<div class="it"><code>${esc(r[0])}</code>${r[2]?`<pre>${esc(r[2])}</pre>`:''}<p>${esc(r[1])}</p></div>`;
-const refs=id=>REF[id].map(([n,a],i)=>`<details class="vmod"${i?'':' open'}><summary><h3>${n}</h3></summary>${a.map(item).join('')}</details>`).join('');
+// Справочник: строка = [код, пояснение, результат?], исходные данные = ['!', код].
+// Если результат — список [код, результат, пояснение], это несколько похожих функций, у каждой свой ответ (tools/build_ref.py)
+const item=r=>Array.isArray(r[2])?`<div class="itm">${r[1]?`<p class="itx">${esc(r[1])}</p>`:''}${r[0]?`<pre class="set">${esc(r[0])}</pre>`:''}${r[2].map(([c,o,t])=>item1([c,t,o])).join('')}</div>`:item1(r);
+const item1=r=>r[0]==='!'?`<pre class="set">${esc(r[1])}</pre>`:`<div class="it"><code>${esc(r[0])}</code>${r[2]?`<pre>${esc(r[2])}</pre>`:''}${r[1]?`<p>${esc(r[1])}</p>`:''}</div>`;
+const refN=a=>a.reduce((s,r)=>s+(r[0]==='!'?0:Array.isArray(r[2])?r[2].length:1),0),refAll=id=>[...REF[id],...(REF_FULL[id]||[])];
+const refC=id=>refAll(id).reduce((s,g)=>s+refN(g[1]),0);
+const rgrp=([n,a],i)=>`<details class="vmod"${i?'':' open'}><summary><h3>${esc(n)}</h3><small>${refN(a)}</small></summary>${a.map(item).join('')}</details>`;
+const refs=id=>`<h3 class="rpart">Главное</h3>${REF[id].map(rgrp).join('')}<h3 class="rpart">Полный разбор: всё остальное</h3>${(REF_FULL[id]||[]).map(g=>rgrp(g,1)).join('')}`;
 
 const editor=(id,code,btn)=>`<textarea id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(code.split('\n').length+1,22)}" aria-label="Код на Python">${esc(code)}</textarea>
 <div class="row"><button class="main" id="${id}-run">${btn}</button><button id="${id}-reset">Вернуть исходный код</button></div><pre class="out" id="${id}-out" aria-live="polite" hidden></pre>`;
@@ -105,13 +110,14 @@ function lesson(n){
  $('lb').innerHTML=`<div class="text" data-t="0">${window.lessonVideos?lessonVideos(l.id):''}<div class="simple"><b>Простыми словами</b>${l.s}</div>${l.body}</div><div class="text" data-t="1"><h2>Разбор по шагам</h2>${l.dig}<h2>Типичные ошибки</h2><ul>${l.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="sum"><h3>Конспект</h3><ul>${l.sum.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
  $('practice').innerHTML=`<div class="wide" data-t="2"><h2>Пример</h2><p>${l.ex.q}</p>${editor('ex',S.code[l.id+'-ex']||l.ex.code,'Запустить')}<small><span id="pyst" role="status"></span> Ctrl + Enter тоже запускает код.</small></div>
 <div class="wide" data-t="2"><h2>Задание</h2><p>${l.task.q}</p>${editor('task',S.code[l.id+'-task']||l.task.start,'Проверить')}<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Показать решение</summary><pre>${esc(l.task.sol)}</pre></details>${(a=>a.length?`<p>Челленджи по этой теме: ${a.map(c=>`<a href="#${c.h}">${c.t}</a>`).join(', ')}</p>`:'')([...MISSIONS.filter(m=>m.les===l.id).map(m=>({t:'миссия «'+m.t+'»',h:'mission-'+m.id})),...GAMES.filter(g=>g.les===l.id).map(g=>({t:'игра «'+g.t+'»',h:'game-'+g.id})),...CHALLENGES.filter(c=>c.les===l.id).map(c=>({t:c.t,h:'challenge-'+c.id}))])}</div>
-<div class="wide refs" data-t="3"><h2>Справочник урока</h2><p>Слева код, под ним его настоящий результат, рядом пояснение. Рамкой выделены исходные данные. Строки без результата даны для справки: это термины и код, который здесь не запускается.</p>${refs(l.id)}</div>
+<div class="wide refs" data-t="3"><h2>Все функции темы</h2><p><b>Записей с пояснением: ${refC(l.id)}.</b> Слева код, под ним его настоящий результат, рядом пояснение. Рамкой выделены исходные данные. Строки без результата даны для справки: это термины и код, который здесь не запускается. Учить всё наизусть не нужно: начните с части «Главное», остальное открывайте, когда понадобится.</p><label class="f" style="max-width:420px">Найти в этой теме<input type="search" id="lrs" autocomplete="off"></label><p id="lrn" role="status" hidden></p><div id="lrf">${refs(l.id)}</div></div>
 ${expert(l.id,xp)}
 <div class="wide" data-t="5"><h2>Самостоятельно</h2><p>${l.hw}</p></div>
 <div class="wide" data-t="5"><h2>Вопросы</h2><div id="quiz">${l.quiz.map((q,i)=>`<fieldset><legend>${q[0]}</legend>${[0,1,2].map(k=>(k+n+i*2)%3).map(j=>[q[1][j],j]).map(([a,j])=>`<label class="check"><input type="radio" name="q${i}" id="q-${l.id}-${i}-${j}"${S.quiz[l.id+i]===j?' checked':''}><span>${a}</span></label>`).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</div></div>
 <div class="wide" id="lnav"><div class="nav2 tb1"></div><div class="nav2 tb2">${prev?`<a class="btn" href="#lesson-${prev.id}">Назад: ${prev.t}</a>`:'<a class="btn" href="#program">К программе</a>'}<button class="main" id="fin">${next?'Завершить урок и дальше':'Завершить курс'}</button></div></div>`;
  const dm=[...$('demos').children].filter(x=>(l.demo||[]).includes(x.id));
- tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Справочник','Эксперт','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
+ tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Все функции','Эксперт','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
+ $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этой теме такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=q?h.map(x=>item(x[2])).join(''):refs(l.id)};
  need=[l.ex.code,l.task.start,l.task.sol,xp.code].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
  wire('ex',l.id+'-ex',l.ex.code,'','Запустить');
  wire('xp',l.id+'-xp',xp.code,'','Запустить');$('xp-run').addEventListener('click',()=>$('xp-res').hidden=true);
@@ -291,9 +297,15 @@ function progress(){
 }
 let rN=15;
 const more=(id,left,f)=>{const b=$(id);b.hidden=left<=0;b.textContent=`Показать ещё (осталось ${left})`;b.onclick=f};
-const find=()=>{const q=$('rs').value.trim().toLowerCase(),W=q.split(/\s+/).map(w=>/^[а-яё]{5,}$/.test(w)?w.slice(0,Math.max(4,w.length-3)):w),N=rN;let n=0,o='';
- // Сначала ищем в самих записях, а если пусто — ещё и в названиях уроков
- for(const ttl of[0,1])if(!n)for(const l of LESSONS){let h='';for(const[g,a]of REF[l.id])for(const r of a)if(r[0]!=='!'&&W.every(w=>(r[0]+' '+r[1]+' '+g+(ttl?' '+l.t:'')).toLowerCase().includes(w))&&n++<N)h+=item(r);if(h)o+=`<h3><a href="#lesson-${l.id}">${l.t}</a></h3>`+h}
+// Поиск по справочнику: сначала точное имя функции, потом совпадения в коде, потом в пояснениях; если пусто — в названиях уроков
+const hits=(q,L)=>{const W=q.toLowerCase().split(/\s+/).filter(Boolean),V=W.map(w=>/^[а-яё]{5,}$/.test(w)?w.slice(0,Math.max(4,w.length-3)):w),o=[];
+ const ex=W.map(w=>new RegExp('(^|[^a-zа-яё0-9_])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-zа-яё0-9_])'));
+ for(const ttl of[0,1])if(!o.length)for(const l of L)for(const[g,a]of refAll(l.id))for(const r of a){if(r[0]==='!')continue;
+  const c=(Array.isArray(r[2])?r[0]+' '+r[2].map(x=>x[0]).join(' '):r[0]).toLowerCase(),t=c+' '+(r[1]+(Array.isArray(r[2])?' '+r[2].map(x=>x[2]).join(' '):'')+' '+g+(ttl?' '+l.t:'')).toLowerCase();
+  if(V.every(w=>t.includes(w)))o.push([W.length&&ex.every(e=>e.test(c))?0:V.every(w=>c.includes(w))?1:2,l,r])}
+ return o.sort((a,b)=>a[0]-b[0])};
+const find=()=>{const q=$('rs').value.trim(),N=rN,H=hits(q,LESSONS),n=H.length;let o='',p=null;
+ for(const[,l,r]of H.slice(0,N)){if(l!==p)o+=`<h3><a href="#lesson-${l.id}">${l.t}</a></h3>`;p=l;o+=item(r)}
  $('rl').innerHTML=(q?`<p>Найдено: ${n}${n>N?`, показаны первые ${N}`:''}</p>`:`<p>Всего записей: ${n}. Показаны первые ${N}, остальные найдёт поиск.</p>`)+(o||'<p>Ничего не нашлось. Попробуйте одно короткое слово.</p>');more('rmore',n-N,()=>{rN+=30;find()})};
 $('rs').oninput=()=>{rN=15;find()};find();
 function route(){

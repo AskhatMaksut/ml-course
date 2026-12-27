@@ -1,0 +1,56 @@
+@ plots
+# Окно и оси
+- fig, ax = plt.subplots(1, 2, figsize=(8, 3), sharey=True, layout="constrained") :: Главный способ начать: рисунок и массив осей. layout сам расставит отступы
+- plt.figure(figsize=(6, 4), dpi=120); plt.subplot(1, 2, 1); plt.gca(); plt.gcf() :: Старый стиль: «текущий» рисунок и оси. gca и gcf их возвращают
+- fig, d = plt.subplot_mosaic("AB;CC"); d["A"].plot(x) :: Сетка по рисунку из букв: C займёт всю нижнюю строку
+- plt.subplot2grid((3, 3), (0, 0), colspan=2), plt.axes([0.6, 0.6, 0.2, 0.2]), plt.subplots_adjust(wspace=0.3), plt.tight_layout() :: Клетка сетки; врезка внутрь графика; отступы вручную и сами
+- plt.sca(ax), plt.sci(im), plt.gci(), plt.delaxes(ax), plt.axis("equal"), plt.axis("off"), plt.box(False) :: Сделать текущим; удалить оси; одинаковый масштаб; скрыть рамку
+- plt.show(), plt.savefig("a.png", dpi=200, bbox_inches="tight"), plt.close("all"), plt.clf(), plt.cla() :: Показать; сохранить (до show!); закрыть, чтобы не копить память; очистить рисунок или оси
+- plt.draw(), plt.pause(0.1), plt.ion(), plt.ioff(), plt.isinteractive(), plt.ginput(2), plt.waitforbuttonpress() :: Живой график в окне: обновить, подождать, получить щелчки мыши
+- plt.get_fignums(), plt.get_figlabels(), plt.fignum_exists(1), plt.connect("button_press_event", f), plt.disconnect(cid) :: Какие рисунки открыты; реакция на события
+# Линии и точки
+- ax.plot(x, y, "o--", color="C1", lw=2, alpha=0.7, label="имя") :: Линия: вид точек, штрих, цвет, толщина, прозрачность
+- ax.scatter(x, y, c=z, s=size, cmap="viridis") :: Точки: цвет и размер — ещё два признака. При тысячах точек ставьте alpha или hexbin
+- ax.step(x, y), ax.stairs(counts, edges), ax.stem(x, y), ax.errorbar(x, y, yerr=e, capsize=3) :: Ступеньки; готовая гистограмма; «леденцы»; с погрешностями
+- ax.fill_between(x, lo, hi, alpha=0.2), ax.fill_betweenx(y, a, b), ax.fill(x, y), ax.stackplot(x, a, b) :: Полоса доверия; вдоль y; залитая фигура; слои с накоплением
+- ax.semilogx(x, y), ax.semilogy(x, y), ax.loglog(x, y) :: Логарифмические оси: рост в разы становится прямой
+- ax.axhline(0), ax.axvline(3), ax.axline((0, 0), slope=1), ax.hlines(y, a, b), ax.vlines(x, a, b), ax.axhspan(1, 2), ax.axvspan(1, 2) :: Линии через всё поле, прямая по наклону, отрезки, цветные полосы
+# Распределения и сравнения
+- ax.hist(x, bins=30, density=True), ax.hist2d(x, y, bins=40), ax.hexbin(x, y, gridsize=30), ax.ecdf(x) :: Гистограмма; по двум признакам; шестиугольники; доля не больше x (не зависит от корзин)
+- ax.boxplot([a, b]), ax.violinplot([a, b]), ax.eventplot(times) :: Ящик: медиана, половина данных, выбросы; форма целиком; метки событий
+- b = ax.bar(names, v); ax.bar_label(b, fmt="%.1f"); ax.barh(names, v); ax.broken_barh([(1, 3)], (0, 1)) :: Столбцы с подписями; лежачие для длинных имён; отрезки на шкале (график работ)
+- ax.pie(v, labels=n, autopct="%.0f%%") :: Круг. Углы сравнивать трудно: почти всегда лучше столбцы
+# Поля и картинки
+- im = ax.imshow(M, cmap="gray", vmin=0, vmax=1); fig.colorbar(im) :: Матрица картинкой со шкалой. Первая строка сверху
+- ax.matshow(M), ax.pcolormesh(X, Y, Z), ax.pcolor(X, Y, Z), ax.spy(M) :: Матрица; неравная сетка (pcolormesh быстрее pcolor); где ненулевые элементы
+- cs = ax.contour(X, Y, Z, 10); ax.clabel(cs); ax.contourf(X, Y, Z) :: Линии уровня с подписями и заливка: поверхность ошибки, граница модели
+- ax.tricontour(x, y, z), ax.tricontourf(x, y, z), ax.tripcolor(x, y, z), ax.triplot(x, y) :: То же для разбросанных точек без сетки
+- ax.quiver(X, Y, U, V), ax.quiverkey(q, .9, .9, 1, "м/с"), ax.streamplot(X, Y, U, V), ax.barbs(X, Y, U, V) :: Стрелки (градиенты), их подпись, линии потока, ветер
+- plt.imread("a.png"), plt.imsave("a.png", M), plt.clim(0, 1), plt.colorbar() :: Прочитать и записать картинку; границы цвета
+# Подписи и оси
+- ax.set_title("Рост", loc="left"), ax.set_xlabel("Дни"), ax.set_ylabel("₽"), fig.suptitle("Всё"), ax.legend(loc="best", ncols=2) :: Заголовок, оси, общий заголовок, легенда. Заголовок — это вывод, а не название
+- plt.title("t"), plt.xlabel("x"), plt.ylabel("y"), plt.xlim(0, 5), plt.ylim(0), plt.xticks([1, 2], ["а", "б"]), plt.yticks([]), plt.xscale("log"), plt.yscale("log"), plt.legend() :: То же в старом стиле: у осей эти функции начинаются с set_
+- ax.set(xlim=(0, 5), ylim=(0, None), xticks=[1, 2]), ax.margins(0.1), ax.autoscale(), ax.invert_yaxis(), ax.set_aspect("equal") :: Много настроек сразу; поля; подобрать границы; перевернуть
+- ax.tick_params(rotation=45), ax.minorticks_on(), ax.minorticks_off(), ax.locator_params(nbins=5), ax.ticklabel_format(style="plain") :: Поворот подписей, мелкие деления, их число, без 1e6
+- ax.text(1, 2, "вот"), ax.annotate("пик", xy=(3, 9), xytext=(4, 10), arrowprops={"arrowstyle": "->"}), ax.arrow(0, 0, 1, 1), plt.figtext(.5, 0, "источник"), plt.figlegend() :: Текст, выноска со стрелкой, стрелка, текст на рисунке, общая легенда
+- ax2 = ax.twinx(), ax.twiny(), ax.secondary_xaxis("top") :: Вторая шкала. Осторожно: двумя шкалами легко «показать» любую связь
+- ax.grid(alpha=0.3), ax.spines[["top", "right"]].set_visible(False), ax.table(cellText=T) :: Сетка, убрать лишние рамки, таблица под графиком
+- plt.polar(a, r), plt.thetagrids([0, 90]), plt.rgrids([1, 2]), plt.subplots(subplot_kw={"projection": "3d"}) :: Полярные оси и их сетка; трёхмерные
+# Стиль и цвет
+- plt.style.use("ggplot"), plt.rcParams["figure.figsize"] = (8, 4), plt.rc("font", size=12), plt.rc_context({"lines.linewidth": 3}), plt.rcdefaults(), plt.xkcd() :: Готовый стиль; настройки по умолчанию; на время; сбросить; рисунок «от руки»
+- plt.get_cmap("viridis"), plt.set_cmap("magma"), plt.viridis(), plt.plasma(), plt.inferno(), plt.magma(), plt.gray(), plt.bone() :: Ровные палитры: по ним можно судить о величине, они видны и при дальтонизме
+- plt.jet(), plt.hsv(), plt.hot(), plt.cool(), plt.copper(), plt.pink(), plt.spring(), plt.summer(), plt.autumn(), plt.winter(), plt.flag(), plt.prism(), plt.nipy_spectral() :: Старые палитры. jet рисует границы там, где их нет в данных: не используйте. Для отклонений от нуля берите "RdBu" и "coolwarm"
+- plt.setp(lines, color="r"), plt.getp(line), plt.findobj(fig, matplotlib.text.Text) :: Изменить и посмотреть свойства; найти элементы
+# Сигналы
+- ax.specgram(x, Fs=100), ax.psd(x), ax.csd(x, y), ax.cohere(x, y), ax.magnitude_spectrum(x), ax.angle_spectrum(x), ax.phase_spectrum(x) :: Частоты во времени; мощность по частотам; общая для двух; согласованность; величина и фаза
+- ax.acorr(x), ax.xcorr(x, y) :: Связь ряда с собой и с другим при разных сдвигах
+# seaborn: полный список
+- sns.set_theme(style="whitegrid"), sns.set_style("white"), sns.set_context("talk"), sns.set_palette("deep"), sns.despine() :: Оформление, размер для доклада, палитра, убрать рамки
+- sns.scatterplot(df, x="a", y="b", hue="c", size="d", style="e"), sns.lineplot(df, x="t", y="v", errorbar="sd") :: Точки с тремя признаками; линия сама усредняет и рисует разброс
+- sns.histplot(df, x="a", hue="c", kde=True), sns.kdeplot(df, x="a", fill=True), sns.ecdfplot(df, x="a"), sns.rugplot(df, x="a") :: Распределения: корзины, плавное, накопленное, штрихи
+- sns.boxplot(df, x="c", y="a"), sns.violinplot(…), sns.boxenplot(…), sns.stripplot(…), sns.swarmplot(…) :: По группам: ящики, форма, много квантилей, сами точки, точки без наложения
+- sns.barplot(df, x="c", y="a"), sns.countplot(df, x="c"), sns.pointplot(df, x="c", y="a") :: Среднее с интервалом; количество; точки с линией
+- sns.regplot(df, x="a", y="b"), sns.lmplot(df, x="a", y="b", col="c"), sns.residplot(df, x="a", y="b") :: Прямая с полосой; по группам; остатки
+- sns.heatmap(C, annot=True, fmt=".2f", cmap="RdBu", center=0), sns.clustermap(C) :: Таблица цветом; с перестановкой похожих рядом
+- sns.pairplot(df, hue="c"), sns.jointplot(df, x="a", y="b"), sns.PairGrid(df), sns.JointGrid(df) :: Все пары; пара с распределениями по краям; заготовки для своих
+- sns.relplot(…, col="c"), sns.displot(…, col="c"), sns.catplot(…, kind="box", col="c"), sns.FacetGrid(df, col="c").map(plt.hist, "a") :: Те же графики маленькими окнами по группам

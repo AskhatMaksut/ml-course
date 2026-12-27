@@ -1,0 +1,218 @@
+@ py-basics
+# Числа: всё, что умеют
+7 / 2, 7 // 2, -7 // 2, 7 % 3, -7 % 3, divmod(7, 2) :: Деление, нацело (округляет вниз!), остаток со знаком делителя, оба сразу
+2 ** 10, pow(2, 10), pow(2, 10, 7), abs(-3), round(2.5), round(1234, -2) :: Степень, степень по модулю, модуль. round половинки ведёт к чётному
+0.1 + 0.2 == 0.3, math.isclose(0.1 + 0.2, 0.3), (0.1).as_integer_ratio()[1] > 10 ** 16 :: Дробные хранятся приближённо. Сравнивайте через isclose
+from decimal import Decimal; Decimal("0.1") + Decimal("0.2"), Decimal("2.675").quantize(Decimal("0.01")) :: Точные десятичные: для денег
+from fractions import Fraction; Fraction(1, 3) + Fraction(1, 6), Fraction("0.25") :: Точные дроби
+bin(10), oct(10), hex(255), int("1010", 2), int("ff", 16), 0b1010, 0xff, 1_000_000 :: Системы счисления и запись больших чисел с подчёркиванием
+6 & 3, 6 | 3, 6 ^ 3, ~6, 1 << 4, 16 >> 2 :: Действия с битами
+(10).bit_length(), (7).bit_count(), (1024).to_bytes(2, "big"), int.from_bytes(b"\x04\x00", "big") :: Сколько бит, сколько единиц, в байты и обратно
+(3.0).is_integer(), (5).is_integer(), (3.5).hex(), float.fromhex("0x1.cp+1"), (5).numerator, (5).denominator :: Целое ли; точная запись дробного; части дроби
+float("inf") > 10 ** 100, float("nan") == float("nan"), complex(1, 2), (3 + 4j).real, (3 + 4j).imag, (3 + 4j).conjugate(), abs(3 + 4j) :: Бесконечность, «не число» (не равно самому себе), комплексные
+bool(0), bool(""), bool([]), bool("0"), True + True, 5 and 0, 0 or "запас", not 1 :: Ложны нули и пустые. and и or возвращают само значение, а не True
+# Модуль math целиком
+math.sqrt(16), math.cbrt(27), math.isqrt(17), math.pow(2, 3), math.hypot(3, 4), math.dist([0, 0], [3, 4]) :: Корни, целый корень, степень, длина, расстояние между точками
+math.floor(-1.5), math.ceil(-1.5), math.trunc(-1.5), math.modf(3.25), math.fmod(-7, 3), math.remainder(7, 4) :: Вниз, вверх, к нулю, части, остатки (remainder — до ближайшего кратного)
+math.exp(1), math.exp2(3), math.expm1(1e-10), math.log(math.e), math.log(8, 2), math.log2(8), math.log10(1000), math.log1p(1e-10) :: Экспоненты и логарифмы. С 1 на конце точны около нуля
+math.sin(math.pi / 2), math.cos(0), math.tan(math.pi / 4), math.asin(1), math.acos(1), math.atan(1), math.atan2(1, -1), math.degrees(math.pi), math.radians(180) :: Тригонометрия в радианах
+math.sinh(1), math.cosh(1), math.tanh(1), math.asinh(1), math.acosh(2), math.atanh(0.5) :: Гиперболические и обратные
+math.factorial(5), math.comb(5, 2), math.perm(5, 2), math.gcd(12, 18, 30), math.lcm(4, 6) :: Факториал, сочетания, размещения, делитель и кратное для любого числа аргументов
+math.prod([2, 3, 4]), math.fsum([0.1] * 10), sum([0.1] * 10), math.sumprod([1, 2], [3, 4]) :: Произведение; точная сумма дробных; сумма произведений
+math.isnan(math.nan), math.isinf(math.inf), math.isfinite(1.0), math.copysign(3, -1), math.fabs(-3) :: Проверки, знак, модуль
+math.gamma(5), math.lgamma(100), math.erf(1), math.erfc(1) :: Гамма-функция — факториал для дробных (gamma(5) = 4!), её логарифм; интеграл ошибок: из него функция нормального распределения
+math.frexp(8.0), math.ldexp(0.5, 4), math.nextafter(1, 2) - 1, math.ulp(1.0) :: Устройство дробного числа: мантисса и порядок, шаг до соседнего
+# Строки: все методы
+"кот" + "ик", "ха" * 3, "о" in "кот", len("кот"), "кот"[0], "кот"[-1], "программа"[2:6], "кот"[::-1] :: Склейка, повтор, вхождение, длина, буква, срез, переворот
+"Привет Мир".lower(), "кот".upper(), "привет мир".title(), "кот".capitalize(), "Кот".swapcase(), "Straße".casefold() :: Регистр. casefold — для сравнения без регистра
+"  кот ".strip(), "  кот ".lstrip(), "  кот ".rstrip(), "xxкотx".strip("x"), "отчёт.csv".removesuffix(".csv"), "id_5".removeprefix("id_") :: Убрать по краям. strip убирает любые символы из набора, removesuffix — точный кусок
+"а,б,в".split(","), "а б  в".split(), "а,б,в".split(",", 1), "а,б,в".rsplit(",", 1), "а\nб".splitlines(), "ключ=1=2".partition("="), "a/b/c".rpartition("/") :: Разбить: по знаку, по пробелам, ограниченно, справа, по строкам, на три части
+", ".join(["а", "б"]), "кот".replace("к", "р"), "ааа".replace("а", "б", 2) :: Склеить список; заменить; не больше двух раз
+"банан".find("ан"), "банан".rfind("ан"), "банан".index("ан"), "банан".rindex("ан"), "банан".count("а"), "кот".find("я") :: Место первого и последнего; index при отсутствии — ошибка, find — −1
+"file.py".startswith("file"), "file.py".endswith((".py", ".txt")) :: Начало и конец. Можно дать кортеж вариантов
+"12".isdigit(), "²".isdigit(), "²".isdecimal(), "½".isnumeric(), "кот".isalpha(), "кот1".isalnum(), " ".isspace() :: Из чего состоит. Для перевода в int надёжен только isdecimal
+"кот".islower(), "КОТ".isupper(), "Кот".istitle(), "abc".isascii(), "имя_1".isidentifier(), "а\n".isprintable() :: Регистр, только латиница, годится ли как имя переменной, печатаемая ли
+"7".zfill(3), "кот".center(7, "*"), "кот".ljust(5, "."), "кот".rjust(5, "."), "а\tб".expandtabs(4) :: Дополнить до длины; табуляцию в пробелы
+"ёж".translate(str.maketrans("ёж", "ех")), "а-б".translate(str.maketrans("", "", "-")) :: Замена символов по таблице; удаление символов
+"кот".encode("utf-8"), b"\xd0\xba".decode("utf-8"), ord("A"), chr(65), ascii("кот"), repr("а\n") :: Байты и обратно; номер символа; безопасная и точная запись
+f"{3.14159:.2f}", f"{1234567:,}", f"{0.256:.1%}", f"{5:03d}", f"{'кот':>6}|", f"{'кот':^7}|", f"{255:#x}", f"{1e6:.1e}", f"{5 + 3 = }" :: Вывод: знаки, тысячи, проценты, нули, выравнивание, 16-ричное, степень, имя с значением
+"{} и {имя}".format(1, имя="Аня"), "{x}".format_map({"x": 5}), format(3.14159, ".3f"), "%s: %d" % ("a", 5) :: Старые способы подстановки
+r"C:\new", """две⏎строки""", "а" "б" :: Сырая строка (обратная черта — просто знак), многострочная, автоматическая склейка
+# Условия и циклы: всё
+x = 7; "много" if x > 5 else "мало", 1 < x < 10, x is None, x in (1, 7) :: Условие в одну строку, двойное сравнение, проверка на None только через is
+for i in range(2, 10, 3): print(i, end=" ") :: От, до (не включая), шаг
+for i, c in enumerate("аб", start=1): print(i, c) :: Номер вместе со значением
+for a, b in zip([1, 2], "xy", strict=True): print(a, b) :: Пары. strict=True — ошибка при разной длине вместо молчаливой потери
+n = 3⏎while n: n -= 1; print(n, end=" ") :: Пока верно
+for i in range(9):⏎    if i % 2: continue⏎    if i > 5: break⏎    print(i, end=" ")⏎else: print("не напечатается") :: continue — к следующему, break — выйти. else у цикла выполняется, только если break не было
+match {"тип": "круг", "r": 2}:⏎    case {"тип": "круг", "r": r}: print(3 * r * r)⏎    case [a, b, *rest]: print("список")⏎    case int() | float(): print("число")⏎    case _: print("другое") :: Сопоставление с образцом: разбирает структуру, а не только сравнивает
+while (n := len("кот")) > 5: pass⏎print(n) :: Морж := присваивает внутри выражения
+x = 5⏎del x⏎def f(): pass⏎def g(): ...⏎f(), "x" in dir() :: pass — пустое тело, ... — заглушка, del x — удалить имя
+# Встроенные функции: полный список
+len("кот"), min(3, 1), max([3, 1]), sum([1, 2], 10), sorted([3, 1], reverse=True), list(reversed([1, 2])) :: Длина, границы, сумма с начальным, новый упорядоченный список, обратный порядок
+max(["аа", "б"], key=len), min([], default=0), sorted(["б", "А"], key=str.lower) :: key — по чему сравнивать, default — ответ для пустого
+all([1, 1]), any([0, 1]), all([]), any([]) :: Все и хоть один. Для пустого all — True
+list(map(int, ["1", "2"])), list(filter(None, [0, 1, 2])), list(zip([1, 2], "ab")), list(enumerate("аб")) :: Применить, отобрать, соединить, пронумеровать. Все ленивые: нужен list()
+it = iter([1, 2]); next(it), next(it), next(it, "кончилось") :: Перебор вручную
+type(5), isinstance(True, int), issubclass(bool, int), callable(len), id(5) == id(5) :: Тип, принадлежность (True — это int), можно ли вызвать, адрес
+int("5"), float("1e3"), str(5), bool(1), list("аб"), tuple([1]), set([1, 1]), frozenset([1]), dict(a=1), complex("1+2j") :: Преобразования
+bytes([65, 66]), bytearray(b"ab"), memoryview(b"abc")[1], slice(1, 5, 2), range(5)[-1], object().__class__ :: Байты (неизменяемые и изменяемые), взгляд без копии, объект среза
+getattr("кот", "upper")(), hasattr([], "append"), vars(type("A", (), {"x": 1})())  == {}, "append" in dir([]) :: Доступ к полям по имени строкой; словарь полей; список всего внутри
+class A: pass⏎a = A(); setattr(a, "x", 5); print(a.x); delattr(a, "x"); print(hasattr(a, "x")) :: Записать и удалить поле по имени
+eval("2 + 3"), exec("y = 5") is None, compile("1+1", "", "eval").co_consts is not None, "len" in globals()["__builtins__"] if isinstance(globals()["__builtins__"], dict) else True, type(locals()).__name__ :: Выполнить текст как код. Никогда не для ввода пользователя!
+hash("a") == hash("a"), print("а", "б", sep="-", end="!\n"), print("ошибка", file=__import__("sys").stderr) :: Хеш; print с разделителем, концом и потоком
+- input("Имя? "), open("f.txt"), help(len), breakpoint(), exit(), quit() :: Спросить, открыть файл, справка, остановка в отладчике, выход
+- aiter(x), anext(x), __import__("math") :: Перебор в асинхронном коде; импорт по имени (вместо него importlib)
+Ellipsis is ..., NotImplemented is not None, __debug__ :: Служебные значения
+@ py-collections
+# Список: все методы
+a = [1, 2]; a.append(3); a.extend([4, 5]); a.insert(0, 0); a :: Добавить один, много, в место. insert(0) медленный: сдвигает всё
+a = [5, 6, 7, 6]; x = a.pop(); y = a.pop(0); a.remove(6); x, y, a :: Забрать последний, первый; удалить первый такой (нет — ошибка)
+a = [3, 1, 2]; a.sort(); b = a.copy(); a.reverse(); a, b, a.index(1), a.count(3) :: Упорядочить на месте (вернёт None!), копия, перевернуть, найти, посчитать
+a = [1, 2]; a.clear(); a :: Очистить
+a = [0, 1, 2, 3, 4, 5]; a[1:4], a[::2], a[::-1], a[-2:] :: Срезы: с 1 по 3, через один, наоборот, последние два
+a = [0, 1, 2, 3]; a[1:3] = [9]; del a[0]; a :: Замена куска и удаление
+b = [[0] * 2] * 2; b[0][0] = 1; c = [[0] * 2 for _ in range(2)]; c[0][0] = 1; b, c :: Ловушка: умножение повторяет ссылку на один и тот же список
+import copy; a = [[1]]; s = copy.copy(a); d = copy.deepcopy(a); a[0].append(2); s, d :: Поверхностная копия делит вложенные списки, глубокая — нет
+first, *mid, last = [1, 2, 3, 4]; first, mid, last, [*mid, 9], [1, 2] + [3], [1, 2] == [1, 2], [1, 3] > [1, 2] :: Распаковка, вставка в новый, сравнение по порядку
+[x * x for x in range(5) if x % 2], [(i, j) for i in range(2) for j in range(2)], [c for w in ["аб", "в"] for c in w] :: Сборка: с условием, двойная, плоский список из вложенного
+# Словарь: все методы
+d = {"a": 1}; d["b"] = 2; d["a"], d.get("z"), d.get("z", 0), "a" in d, len(d) :: Запись, чтение. d["z"] — ошибка, get — нет
+d = {"a": 1, "b": 2}; list(d.keys()), list(d.values()), list(d.items()) :: Ключи, значения, пары. Порядок — как добавляли
+d = {"a": 1}; d.setdefault("k", []).append(5); d.update({"a": 9}, c=3); d :: Создать, если нет; обновить из другого
+d = {"a": 1, "b": 2, "c": 3}; d.pop("a"), d.pop("z", None), d.popitem(), d :: Забрать по ключу; последнюю пару
+{"a": 1} | {"a": 2, "b": 3}, {**{"a": 1}, "b": 2}, dict.fromkeys("аб", 0), dict(zip("ab", [1, 2])) :: Слить (правый важнее), из ключей, из пар
+d = {"a": 1}; e = d.copy(); d.clear(); d, e :: Копия и очистка
+{k: v * 2 for k, v in {"a": 1, "b": 5}.items() if v > 1}, {v: k for k, v in {"a": 1}.items()} :: Сборка с условием; поменять ключи и значения
+sorted({"a": 2, "b": 1}.items(), key=lambda p: p[1]), max({"a": 2, "b": 1}, key={"a": 2, "b": 1}.get) :: Порядок по значению; ключ с наибольшим значением
+# Множество: все методы
+a, b = {1, 2, 3}, {3, 4}; a | b, a & b, a - b, a ^ b, a.union(b) == a | b, a.intersection(b), a.difference(b), a.symmetric_difference(b) :: Объединение, общее, разность, в одном из двух. Методы принимают и списки
+a = {1}; a.add(2); a.update([3, 4]); a.discard(9); a.remove(1); a :: Добавить, много, удалить без ошибки и с ошибкой
+a = {1, 2, 3}; a.intersection_update({2, 3}); a.difference_update({3}); a.symmetric_difference_update({5}); a :: То же на месте: &=, −=, ^=
+{1}.issubset({1, 2}), {1, 2}.issuperset({1}), {1}.isdisjoint({2}), {1} <= {1}, {1} < {1} :: Вложено ли, содержит ли, нет ли общего
+a = {5}; x = a.pop(); a.clear(); x, a, {1}.copy(), {frozenset([1])}, {c for c in "абба"} == {"а", "б"} :: Забрать любой, очистить; множество внутри множества только frozenset
+# Кортеж и последовательности
+t = (1, 2, 2); t.count(2), t.index(2), t + (3,), (1,), 1 in t :: Неизменяемый. Из одного элемента — с запятой
+a, b = 1, 2; a, b = b, a; a, b, {(0, 1): "ключ"}[(0, 1)] :: Обмен без третьей переменной; кортеж может быть ключом
+# collections: все классы
+from collections import Counter; c = Counter("абба"); c, c.most_common(1), c["z"], c + Counter("а"), c.total(), list(Counter(a=2).elements()) :: Счётчик: частые, нет ключа — 0, сложение, всего
+from collections import Counter; c = Counter(a=3); c.subtract({"a": 5}); c, +c :: Вычесть (может уйти в минус); плюс убирает неположительные
+from collections import defaultdict; d = defaultdict(list); d["а"].append(1); dict(d) :: Словарь с начальным значением: группировка в одну строку
+from collections import deque; q = deque([1, 2, 3], maxlen=3); q.append(4); q.appendleft(0); q.rotate(1); q, q.popleft(), q.pop() :: Очередь: быстро с обоих концов. С maxlen хранит последние n
+from collections import namedtuple; P = namedtuple("P", "x y"); p = P(1, 2); p, p.x, p._replace(x=5), p._asdict() :: Кортеж с именами полей
+from collections import OrderedDict, ChainMap; o = OrderedDict(a=1, b=2); o.move_to_end("a"); list(o), ChainMap({"a": 1}, {"a": 9, "b": 2})["b"] :: Словарь с перестановкой (кеш LRU); поиск по нескольким словарям по очереди
+from collections import UserDict, UserList, UserString; class_ok = issubclass(UserDict, object); UserList([1]).data, UserString("a").data :: Основа для своего словаря, списка, строки
+import heapq; h = [5, 1, 4]; heapq.heapify(h); heapq.heappush(h, 0); heapq.heappop(h), heapq.nlargest(2, h), heapq.nsmallest(1, h), heapq.heappushpop(h, 9), list(heapq.merge([1, 4], [2])) :: Куча: наименьший за O(log n). Топ-k без полной сортировки
+import bisect; a = [10, 20, 30]; bisect.bisect_left(a, 20), bisect.bisect_right(a, 20), bisect.insort(a, 25), a :: Двоичный поиск места; вставить с сохранением порядка
+# itertools: все функции
+import itertools as I; list(I.chain([1], [2, 3])), list(I.chain.from_iterable([[1], [2]])), list(I.zip_longest([1, 2], "a", fillvalue="-")) :: Подряд; сплющить; пары до самого длинного
+import itertools as I; list(I.product("ab", [1, 2])), list(I.permutations("abc", 2))[:3], list(I.combinations("abc", 2)), list(I.combinations_with_replacement("ab", 2)) :: Все сочетания списков; размещения; выборки; с повторами
+import itertools as I; list(I.accumulate([1, 2, 3])), list(I.accumulate([3, 1, 4], max)), list(I.pairwise([1, 2, 3])), list(I.batched("abcde", 2)) :: Накопление; рекорды; соседние пары; пачки
+import itertools as I; [(k, list(g)) for k, g in I.groupby("ааб")], list(I.islice(I.count(10, 5), 3)), list(I.repeat("x", 2)), list(I.islice(I.cycle("ab"), 3)) :: Группы подряд идущих (сначала отсортируйте!); бесконечный счёт; повтор; по кругу
+import itertools as I; list(I.takewhile(lambda x: x < 3, [1, 2, 5, 1])), list(I.dropwhile(lambda x: x < 3, [1, 2, 5, 1])), list(I.filterfalse(bool, [0, 1])), list(I.compress("abc", [1, 0, 1])), list(I.starmap(pow, [(2, 3)])) :: Брать, пока верно; пропускать, пока верно; ложные; по маске; с распаковкой
+import itertools as I; a, b = I.tee([1, 2]); list(a), list(b) :: Два независимых перебора из одного
+@ py-functions
+# Аргументы и области видимости
+def f(a, /, b=2, *args, c, **kw): return a, b, args, c, kw⏎f(1, 5, 6, c=7, d=8) :: Всё сразу: до / только по месту, после * только по имени, лишние в args и kw
+def f(x, a=[]):⏎    a.append(x); return a⏎f(1), f(2) :: Ловушка: список по умолчанию один на все вызовы. Пишите a=None
+def f(*a, **k): return a, k⏎f(*[1, 2], **{"x": 3}) :: Распаковка при вызове
+n = 0⏎def f():⏎    global n; n += 1⏎f(); n :: Изменить внешнюю переменную модуля. Лучше вернуть значение
+def счётчик():⏎    n = 0⏎    def шаг():⏎        nonlocal n; n += 1; return n⏎    return шаг⏎c = счётчик(); c(), c() :: Замыкание: внутренняя функция помнит n
+[f() for f in [lambda: i for i in range(3)]], [f() for f in [lambda i=i: i for i in range(3)]] :: Ловушка: лямбда видит последнее i. Исправление — значение по умолчанию
+def f(x: int, y: str | None = None) -> float:⏎    "Описание"⏎    return x / 2⏎f.__annotations__["return"], f.__doc__, f.__name__ :: Подсказки типов: при запуске не проверяются, их читают mypy и редактор
+from typing import Callable, Literal, TypedDict, Protocol, Any, Optional, TypeVar; Literal["a", "b"], Callable[[int], str], Optional[int] :: Частые типы: одно из значений, функция, может быть None
+# Генераторы и декораторы
+def g():⏎    x = yield 1⏎    yield x⏎    yield from [7, 8]⏎it = g(); next(it), it.send("ответ"), list(it) :: yield отдаёт по одному и помнит место. send передаёт внутрь
+sum(x * x for x in range(4)), type(x for x in []).__name__ :: Выражение-генератор: без списка в памяти
+import functools, time⏎def лог(f):⏎    @functools.wraps(f)⏎    def w(*a, **k): print("вызов", f.__name__); return f(*a, **k)⏎    return w⏎@лог⏎def два(): return 2⏎два() :: Декоратор — функция, которая оборачивает функцию. wraps сохраняет имя
+def повтор(n):⏎    def d(f): return lambda *a: [f(*a) for _ in range(n)]⏎    return d⏎@повтор(3)⏎def f(): return 1⏎f() :: Декоратор с параметром — ещё один уровень
+# functools: все функции
+import functools as F; F.reduce(lambda a, b: a * b, [1, 2, 3, 4]), F.partial(int, base=2)("101") :: Свернуть; закрепить часть аргументов
+import functools as F⏎@F.lru_cache(maxsize=None)⏎def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)⏎fib(80), fib.cache_info().hits :: Запомнить ответы. F.cache — то же короче. Аргументы должны быть неизменяемыми
+import functools as F⏎class A:⏎    @F.cached_property⏎    def x(self): print("считаю"); return 5⏎a = A(); a.x + a.x :: Свойство считается один раз
+import functools as F⏎@F.singledispatch⏎def f(x): return "другое"⏎@f.register⏎def _(x: int): return "целое"⏎f(1), f("a"), F.singledispatchmethod.__name__ :: Разное поведение по типу первого аргумента; для методов — singledispatchmethod
+import functools as F⏎@F.total_ordering⏎class V:⏎    def __init__(s, x): s.x = x⏎    def __eq__(s, o): return s.x == o.x⏎    def __lt__(s, o): return s.x < o.x⏎V(1) >= V(0) :: Все сравнения из двух
+import functools as F; sorted(["b", "a"], key=F.cmp_to_key(lambda a, b: (a > b) - (a < b))), F.partialmethod.__name__, F.update_wrapper.__name__, F.get_cache_token() >= 0, __import__("reprlib").recursive_repr.__name__ :: Функция сравнения в ключ; редкие помощники
+import operator; list(map(operator.itemgetter(1), [(1, 2), (3, 4)])), operator.attrgetter("real")(5), operator.methodcaller("upper")("a"), operator.add(1, 2) :: Готовые функции вместо lambda
+# re: регулярные выражения целиком
+import re; re.search(r"\d+", "дом 12, кв 5").group(), re.findall(r"\d+", "дом 12, кв 5"), re.match(r"\d", "a1"), bool(re.fullmatch(r"\d+", "12")) :: Первое; все; только с начала; вся строка
+import re; m = re.search(r"(?P<д>\d+)\.(?P<м>\d+)", "05.01"); m.group(1), m["м"], m.groups(), m.groupdict(), m.span() :: Группы по номеру и имени, место
+import re; re.sub(r"\s+", " ", "а   б"), re.sub(r"(\d+)", r"<\1>", "a1"), re.sub(r"\d", lambda m: str(int(m[0]) * 2), "a3"), re.subn("а", "б", "ааа") :: Замена: текстом, с группой, функцией, с числом замен
+import re; re.split(r"[,;]\s*", "а, б;в"), [m.start() for m in re.finditer("а", "ааб")], re.escape("a.b"), re.compile("А", re.I).findall("аА") :: Разбить; перебор с местами; обезвредить знаки; заготовить с флагом. Результат search — объект re.Match, compile — re.Pattern, флаги — re.RegexFlag
+import re; re.findall(r"<.+?>", "<a><b>"), re.findall(r"<.+>", "<a><b>"), re.findall(r"\w+(?=@)", "ivan@mail"), re.findall(r"(?<=№)\d+", "№5"), re.purge() :: Ленивое и жадное; «перед @»; «после №»; purge чистит кеш
+- . \d \w \s \b ^ $ * + ? {2,5} [абв] [^абв] (a|b) (?:…) (?!…) :: Любой знак, цифра, буква, пробел, граница слова, начало, конец, повторы, набор, не из набора, выбор, группа без номера, «дальше не»
+# datetime: всё
+from datetime import datetime as D; d = D(2026, 3, 5, 14, 30); d.year, d.month, d.day, d.hour, d.minute, d.second, d.microsecond, d.weekday(), d.isoweekday(), d.isocalendar().week :: Части. weekday с нуля, isoweekday с единицы
+from datetime import datetime as D; d = D(2026, 3, 5, 14, 30); d.strftime("%d.%m.%Y %H:%M"), D.strptime("05.03.2026", "%d.%m.%Y"), d.isoformat(), D.fromisoformat("2026-03-05T14:30") :: В текст и из текста. %d день, %m месяц, %Y год, %H час, %M минута, %a день недели
+from datetime import datetime as D, timedelta as T; D(2026, 3, 1) - T(days=1), D(2026, 3, 1) - D(2026, 1, 1), T(hours=30).days, T(hours=30).seconds, T(hours=30).total_seconds(), T(milliseconds=5).microseconds :: Сдвиг, разница. seconds — остаток после дней
+from datetime import datetime as D, timezone as Z, timedelta as T; d = D(2026, 1, 1, tzinfo=Z.utc); d.astimezone(Z(T(hours=3))).isoformat(), d.timestamp(), D.fromtimestamp(0, Z.utc), d.tzinfo, d.utcoffset(), d.dst(), d.tzname() :: Пояса и секунды с 1970 года
+from datetime import datetime as D; d = D(2026, 3, 5, 14, 30); d.date(), d.time(), d.timetz(), d.replace(day=1), D.combine(d.date(), d.time()), d.toordinal(), D.fromordinal(1), D.fromisocalendar(2026, 1, 1), d.ctime(), d.timetuple().tm_yday, d.utctimetuple().tm_hour, d.fold :: Части и другие формы записи
+from datetime import datetime as D, timedelta as T; D.min.year, D.max.year, D.resolution, T.max.days :: Границы и точность
+- datetime.now(), datetime.now(timezone.utc), datetime.today(), datetime.utcnow(), datetime.utcfromtimestamp(0) :: Сейчас. utcnow и utcfromtimestamp устарели: теряют пояс
+# random и statistics: всё
+import random as R; R.seed(0); R.random(), R.uniform(1, 2), R.randint(1, 6), R.randrange(0, 10, 2), R.getrandbits(4), R.randbytes(2) :: Дробное, на отрезке, целое с обоими концами, с шагом, биты, байты
+import random as R; R.seed(0); R.choice("абв"), R.choices("аб", weights=[9, 1], k=4), R.sample(range(9), 3), (l := [1, 2, 3], R.shuffle(l))[0] :: Один; с повторами и весами; без повторов; перемешать на месте
+import random as R; R.seed(0); R.gauss(0, 1), R.normalvariate(0, 1), R.expovariate(1), R.lognormvariate(0, 1), R.triangular(0, 1), R.betavariate(1, 1), R.gammavariate(1, 1), R.binomialvariate(5, 0.5), R.paretovariate(1), R.weibullvariate(1, 1), R.vonmisesvariate(0, 1) :: Распределения. Для массивов берите NumPy
+import random as R; s = R.getstate(); a = R.random(); R.setstate(s); a == R.random(), R.Random(1).random(), R.SystemRandom.__name__ :: Состояние; свой генератор; настоящая случайность системы. Для паролей — модуль secrets
+import statistics as S; d = [1, 2, 2, 9]; S.mean(d), S.fmean(d), S.median(d), S.median_low(d), S.median_high(d), S.median_grouped(d), S.mode(d), S.multimode([1, 1, 2, 2]) :: Среднее, быстрое среднее, медианы, самое частое, все самые частые
+import statistics as S; d = [1, 2, 2, 9]; S.stdev(d), S.variance(d), S.pstdev(d), S.pvariance(d), S.quantiles(d, n=4), S.geometric_mean([1, 9]), S.harmonic_mean([40, 60]) :: Разброс выборки и всей совокупности; квартили; среднее для множителей и для скоростей
+import statistics as S; x, y = [1, 2, 3], [2, 4, 7]; S.correlation(x, y), S.covariance(x, y), S.linear_regression(x, y), S.NormalDist(0, 1).cdf(1.96) :: Связь, прямая, нормальное распределение без библиотек
+import statistics as S; k = getattr(S, "kde", None); r = getattr(S, "kde_random", None); k is None or callable(k) :: kde и kde_random — сглаженная плотность, появились в Python 3.13
+# json и другие форматы
+import json; json.dumps({"имя": "Аня", "n": None}, ensure_ascii=False), json.loads('{"a": [1, true]}'), json.dumps([1, 2], indent=1), json.dumps({"b": 1, "a": 2}, sort_keys=True) :: В текст и обратно. ensure_ascii=False сохраняет русские буквы
+import json; json.dump({"a": 1}, open("a.json", "w")); json.load(open("a.json")) :: В файл и из файла
+import json; json.dumps({"d": __import__("datetime").date(2026, 1, 1)}, default=str), json.JSONEncoder().encode([1]), json.JSONDecoder().decode("[1]"), json.detect_encoding(b"{}") :: Чего JSON не знает — через default; классы для своих правил
+import csv; w = csv.writer(open("a.csv", "w", newline="")); w.writerow(["a", "b"]); del w; import gc; gc.collect(); list(csv.DictReader(open("a.csv"))) :: CSV без pandas: DictReader даёт словари
+@ py-classes
+# Устройство классов: всё важное
+class Кот:⏎    всего = 0⏎    def __init__(self, имя): self.имя = имя; Кот.всего += 1⏎    def __repr__(self): return f"Кот({self.имя!r})"⏎    def __str__(self): return self.имя⏎к = Кот("Том"); print(к, repr(к), Кот.всего) :: Поле объекта и общее поле класса; вид для людей и для кода
+class A:⏎    @classmethod⏎    def из_текста(cls, s): return cls()⏎    @staticmethod⏎    def сумма(a, b): return a + b⏎    @property⏎    def x(self): return 5⏎    @x.setter⏎    def x(self, v): print("запись", v)⏎a = A.из_текста(""); a.x = 7; a.x, A.сумма(1, 2) :: Метод класса (ещё один способ создать), обычная функция внутри, свойство с проверкой при записи
+class A:⏎    def f(self): return "A"⏎class B(A):⏎    def f(self): return "B" + super().f()⏎B().f(), [c.__name__ for c in B.__mro__], isinstance(B(), A) :: Наследование; порядок поиска методов
+from abc import ABC, abstractmethod⏎class M(ABC):⏎    @abstractmethod⏎    def fit(self): ...⏎try: M()⏎except TypeError as e: print(e) :: Обязательные методы: без них объект не создать
+from dataclasses import dataclass, field, asdict, replace⏎@dataclass(frozen=True, order=True)⏎class P:⏎    x: int⏎    t: list = field(default_factory=list, compare=False)⏎P(1), P(1) < P(2), asdict(P(1)), replace(P(1), x=5) :: Класс-запись: сам пишет init, repr, сравнения
+from enum import Enum, auto⏎class Ц(Enum): КРАСНЫЙ = auto(); СИНИЙ = auto()⏎Ц.КРАСНЫЙ, Ц["СИНИЙ"].value, list(Ц) :: Перечисление вместо «магических» строк
+class A: __slots__ = ("x",)⏎a = A(); a.x = 1⏎try: a.y = 2⏎except AttributeError as e: print(e) :: Только эти поля: меньше памяти, защита от опечаток
+class A:⏎    def __init__(s): s._внутр = 1; s.__тайна = 2⏎[k for k in vars(A())] :: Одно подчёркивание — договорённость «внутреннее», два — имя меняется
+# Особые методы: полный перечень
+class V:⏎    def __init__(s, x): s.x = x⏎    def __add__(s, o): return V(s.x + o.x)⏎    def __mul__(s, k): return V(s.x * k)⏎    __rmul__ = __mul__⏎    def __eq__(s, o): return s.x == o.x⏎    def __hash__(s): return hash(s.x)⏎    def __repr__(s): return f"V{s.x}"⏎V(1) + V(2), 2 * V(3), V(1) == V(1), {V(1), V(1)} :: Арифметика и сравнение. Пишете __eq__ — пишите и __hash__
+class L:⏎    def __len__(s): return 3⏎    def __getitem__(s, i): return i * 10 if i < 3 else (_ for _ in ()).throw(IndexError())⏎    def __contains__(s, v): return v == 10⏎len(L()), list(L()), 10 in L(), bool(L()) :: Ведёт себя как список. Для PyTorch Dataset нужны ровно __len__ и __getitem__
+class C:⏎    def __call__(s, x): return x + 1⏎    def __iter__(s): yield from (1, 2)⏎    def __getattr__(s, n): return f"нет {n}"⏎c = C(); c(5), list(c), c.abc :: Вызов как функции (так устроены слои сети), перебор, ответ на неизвестное поле
+class T:⏎    def __enter__(s): print("вход"); return s⏎    def __exit__(s, *e): print("выход"); return False⏎with T(): print("внутри") :: Свой with: выход выполнится и при ошибке
+from contextlib import contextmanager, suppress⏎@contextmanager⏎def т(): print("до"); yield 5; print("после")⏎with т() as v: print(v)⏎with suppress(ZeroDivisionError): 1 / 0 :: with через yield; заглушить конкретную ошибку
+- __sub__ __truediv__ __floordiv__ __mod__ __pow__ __matmul__ __neg__ __abs__ __iadd__ __lt__ __le__ __gt__ __ge__ __ne__ :: − / // % ** @ унарный минус, abs, +=, сравнения
+- __setitem__ __delitem__ __setattr__ __delattr__ __getattribute__ __next__ __bool__ __int__ __float__ __index__ __format__ __bytes__ __del__ __new__ __init_subclass__ __set_name__ __get__ __set__ __class_getitem__ :: Запись и удаление по ключу и полю, шаг перебора, преобразования, создание и удаление объекта, дескрипторы
+# Ошибки: всё
+try: int("x")⏎except (ValueError, TypeError) as e: print("плохо:", e)⏎else: print("без ошибки")⏎finally: print("всегда") :: Все четыре части. Ловите конкретные ошибки, а не всё подряд
+class МояОшибка(ValueError): ...⏎try:⏎    try: 1 / 0⏎    except ZeroDivisionError as e: raise МояОшибка("деление") from e⏎except МояОшибка as e: print(e, "|", repr(e.__cause__)) :: Своя ошибка; from сохраняет причину
+try: raise ExceptionGroup("две", [ValueError(1), KeyError(2)])⏎except* ValueError as g: print("поймали", g.exceptions)⏎except* KeyError as g: print("и", g.exceptions) :: Несколько ошибок сразу, из параллельных задач
+try: assert 1 > 2, "проверка"⏎except AssertionError as e: e.add_note("заметка"); print(e, e.__notes__) :: assert отключается ключом −O: для проверки данных не годится
+- BaseException Exception BaseExceptionGroup :: Корень всех ошибок; всё, что стоит ловить; группа
+- ValueError TypeError KeyError IndexError LookupError AttributeError NameError UnboundLocalError :: Не то значение; не тот тип; нет ключа; нет номера; общий для двух; нет поля; нет имени; использована до присваивания
+- ZeroDivisionError OverflowError FloatingPointError ArithmeticError AssertionError RuntimeError RecursionError NotImplementedError MemoryError BufferError :: Вычисления; проверка; общий сбой; слишком глубокая рекурсия; не написано; кончилась память
+- OSError IOError EnvironmentError FileNotFoundError FileExistsError PermissionError IsADirectoryError NotADirectoryError BlockingIOError InterruptedError ChildProcessError ProcessLookupError :: Файлы и система. Первые три — одно и то же
+- ConnectionError ConnectionRefusedError ConnectionResetError ConnectionAbortedError BrokenPipeError TimeoutError :: Сеть: повторите запрос с растущей паузой
+- ImportError ModuleNotFoundError SyntaxError IndentationError TabError EOFError SystemError ReferenceError :: Нет модуля, ошибка записи, отступы, неожиданный конец ввода
+- UnicodeError UnicodeDecodeError UnicodeEncodeError UnicodeTranslateError :: Не та кодировка: попробуйте cp1251
+- StopIteration StopAsyncIteration GeneratorExit KeyboardInterrupt SystemExit :: Служебные: конец перебора, Ctrl + C, выход
+- Warning UserWarning DeprecationWarning PendingDeprecationWarning FutureWarning RuntimeWarning SyntaxWarning ImportWarning ResourceWarning BytesWarning UnicodeWarning EncodingWarning :: Предупреждения: warnings.warn("...", FutureWarning), warnings.filterwarnings("ignore")
+# Файлы: open и pathlib целиком
+with open("a.txt", "w", encoding="utf-8") as f: f.write("раз\nдва\n")⏎with open("a.txt", encoding="utf-8") as f: print([l.rstrip() for l in f]) :: with закроет сам. Режимы: r читать, w заново, a дописать, x только новый, b байты
+with open("a.txt", "w+") as f: f.writelines(["a\n", "b\n"]); f.seek(0); print(repr(f.readline()), f.readlines(), f.tell()) :: Построчно, всё списком, место в файле
+from pathlib import Path as P; p = P("d/отчёт.tar.gz"); p.name, p.stem, p.suffix, p.suffixes, p.parent, p.parts, p.anchor, p.drive, p.root :: Части пути
+from pathlib import Path as P; p = P("d") / "a.csv"; p, p.with_name("b.csv"), p.with_stem("c"), p.with_suffix(".txt"), p.joinpath("x"), P("a.csv").match("*.csv"), P("/a/b").relative_to("/a"), P("/a/b").is_relative_to("/a"), P("/a").is_absolute(), [str(x) for x in P("a/b/c").parents], P("d").with_segments("x") :: Собрать и поменять путь
+from pathlib import Path as P; P("d/e").mkdir(parents=True, exist_ok=True); P("d/a.txt").write_text("привет", encoding="utf-8"); P("d/b").write_bytes(b"12"); P("d/a.txt").read_text(encoding="utf-8"), P("d/b").read_bytes(), P("d/a.txt").stat().st_size :: Создать папки; записать и прочитать одной строкой; размер
+from pathlib import Path as P; P("d/e").mkdir(parents=True); P("d/a.py").touch(); P("d/e/b.py").touch(); sorted(map(str, P("d").iterdir())), sorted(map(str, P("d").glob("*.py"))), sorted(map(str, P("d").rglob("*.py"))), [(str(r), f) for r, d, f in P("d").walk()][0] :: Содержимое; по маске; со всеми вложенными; обход дерева
+from pathlib import Path as P; P("a").touch(); P("a").exists(), P("a").is_file(), P("a").is_dir(), P("a").is_symlink(), P("a").is_mount(), P("a").is_socket(), P("a").is_fifo(), P("a").is_block_device(), P("a").is_char_device(), P("a").is_junction(), P("a").is_reserved() :: Что это
+from pathlib import Path as P; P("a").touch(); P("a").rename("b"); P("b").replace("c"); P("c").chmod(0o600); P("c").unlink(); P("d").mkdir(); P("d").rmdir(); P("c").exists() :: Переименовать, заменить, права, удалить файл и пустую папку
+from pathlib import Path as P; P("a").touch(); P("l").symlink_to("a"); P("h").hardlink_to("a"); str(P("l").readlink()), P("h").samefile("a"), P("l").lstat().st_size, P("a").resolve().name, P("a").absolute().name, P("a").as_posix(), P("/a").as_uri(), P("a").open().read() :: Ссылки, полный путь, адрес
+- Path.cwd(), Path.home(), Path("~/x").expanduser(), p.owner(), p.group(), p.lchmod(0o600) :: Текущая и домашняя папка, владелец
+import shutil, os; open("a", "w").close(); shutil.copy("a", "b"); os.makedirs("d"); shutil.move("b", "d/b"); shutil.rmtree("d"); os.listdir("."), os.path.join("a", "b"), os.path.getsize("a"), os.environ.get("НЕТ", "запас") :: Копировать, перенести, удалить папку со всем содержимым, переменные среды
+import tempfile, glob, gzip, zipfile; gzip.compress(b"a" * 1000).__len__() < 50, glob.glob("*.none"), zipfile.is_zipfile(__import__("sys").executable) :: Временные файлы, маска, сжатие, архивы
+# Байты: методы
+b"ab".hex(), bytes.fromhex("6162"), b"a,b".split(b","), b"abc"[0], b"abc"[:1], b"ab".decode() :: Элемент — число, срез — байты. Остальные методы те же, что у строк
+# Параллельность и служебное
+from concurrent.futures import ThreadPoolExecutor⏎with ThreadPoolExecutor(4) as ex: print(list(ex.map(abs, [-1, -2]))) :: Потоки: для ожидания сети и дисков. Для вычислений — ProcessPoolExecutor
+- async def f(): await asyncio.sleep(1) :: Асинхронный код: asyncio.run(f()), asyncio.gather(f(), f()) — тысячи запросов в одном потоке
+import logging, io; s = io.StringIO(); logging.basicConfig(stream=s, level="INFO", format="%(levelname)s %(message)s", force=True); logging.info("старт %s", 5); s.getvalue() :: Журнал вместо print: уровни debug, info, warning, error, exception
+- python -m pdb file.py, python -m timeit "sum(range(9))", python -m cProfile -s tottime file.py :: Отладчик, замер, где тратится время
+- if __name__ == "__main__": main() :: Код только при прямом запуске, не при импорте

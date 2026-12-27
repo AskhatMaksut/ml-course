@@ -1,0 +1,105 @@
+@ sql-basics
+# Все части SELECT по порядку выполнения
+! CREATE TABLE t(id INT, city TEXT, amount REAL, day TEXT); INSERT INTO t VALUES (1,'Казань',500,'2026-01-05'),(2,'Казань',700,'2026-01-20'),(3,'Омск',300,'2026-02-03'),(4,'Пермь',NULL,'2026-02-10'),(5,'Омск',1200,'2026-02-15')
+SELECT city, SUM(amount) AS s FROM t WHERE id < 5 GROUP BY city HAVING s > 100 ORDER BY s DESC LIMIT 2 :: Выполняется так: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. Поэтому в большинстве баз имя s в WHERE ещё не известно
+SELECT * FROM t ORDER BY amount DESC NULLS LAST, id LIMIT 2 OFFSET 1 :: Порядок по двум столбцам, пропуски в конце, пропустить одну строку
+SELECT * FROM t WHERE amount BETWEEN 300 AND 700 AND city LIKE 'Ка%' :: Границы включаются. % — любые знаки, _ — ровно один
+SELECT id FROM t WHERE amount IS NULL OR city NOT IN ('Казань', 'Омск') :: Пропуск проверяют только через IS NULL: amount = NULL никогда не верно
+SELECT NULL = NULL AS a, NULL IS NULL AS b, NULL + 1 AS c, 1 IN (2, NULL) AS d :: Трёхзначная логика: сравнение с NULL даёт NULL. Поэтому NOT IN со списком, где есть NULL, не вернёт ничего
+SELECT city, CASE WHEN amount >= 700 THEN 'много' WHEN amount > 0 THEN 'мало' ELSE 'нет данных' END AS size FROM t :: Условие по порядку, первое верное
+SELECT city FROM t UNION SELECT 'Уфа' ORDER BY 1 :: Объединить без повторов. UNION ALL с повторами и быстрее
+SELECT city FROM t INTERSECT SELECT 'Омск' :: Общие строки
+SELECT city FROM t EXCEPT SELECT 'Омск' :: Есть в первом, нет во втором
+SELECT substr(day, 1, 7) AS month, city, COUNT(*) AS n FROM t GROUP BY 1, 2 ORDER BY 1, 2 :: Группировка по выражению; числа — номера столбцов
+# Итоговые функции: все
+! CREATE TABLE t(g TEXT, x REAL); INSERT INTO t VALUES ('a',1),('a',2),('b',5),('b',NULL),('b',5)
+SELECT COUNT(*) AS n, COUNT(x) AS filled, COUNT(DISTINCT x) AS uniq, SUM(x) AS s, AVG(x) AS m, MIN(x) AS lo, MAX(x) AS hi, TOTAL(x) AS t FROM t :: SUM пустого набора — NULL, TOTAL — 0
+SELECT g, group_concat(x, '; ') AS list, string_agg(x, '+') AS list2 FROM t GROUP BY g :: Склеить значения группы в строку. В PostgreSQL есть только string_agg
+SELECT SUM(x) FILTER (WHERE g = 'a') AS a, SUM(CASE WHEN g = 'b' THEN x END) AS b, AVG(x > 1) AS share FROM t :: Итог по условию двумя способами; доля как среднее от 0 и 1. Так же строят сводную таблицу
+SELECT json_group_array(x) AS arr, json_group_object(g, x) AS obj, hex(jsonb_group_array(x)) != '' AS jb, hex(jsonb_group_object(g, x)) != '' AS jo FROM t WHERE g = 'a' :: Группу в JSON; jsonb — то же в сжатом двоичном виде
+- STDDEV(x), VARIANCE(x), PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY x), CORR(x, y), ARRAY_AGG(x), APPROX_COUNT_DISTINCT(x) :: Чего нет в SQLite, но есть в PostgreSQL, BigQuery, Snowflake: разброс, медиана, корреляция, список
+- GROUP BY ROLLUP(a, b), GROUP BY CUBE(a, b), GROUP BY GROUPING SETS ((a), (b), ()) :: Итоги сразу по нескольким уровням, в больших базах
+# Функции для чисел: все
+SELECT abs(-5) AS a, round(2.567, 2) AS b, ceil(1.2) AS c, ceiling(1.2) AS c2, floor(-1.2) AS d, trunc(-1.7) AS e, sign(-3) AS f, mod(7, 3) AS g, 7 % 3 AS h, 7 / 2 AS i, 7 / 2.0 AS j :: Деление целых отбрасывает дробь! Умножьте на 1.0 или сделайте CAST
+SELECT sqrt(16) AS a, power(2, 3) AS b, pow(2, 3) AS b2, exp(1) AS c, ln(2.718281828) AS d, log(100) AS e, log10(100) AS e2, log2(8) AS f, pi() AS g :: log здесь десятичный, в других базах бывает натуральный: проверяйте
+SELECT sin(0) AS a, cos(0) AS b, tan(0) AS c, asin(1) AS d, acos(1) AS e, atan(1) AS f, atan2(1, -1) AS g, degrees(pi()) AS h, radians(180) AS i :: Тригонометрия: расстояния на карте
+SELECT sinh(1) AS a, cosh(1) AS b, tanh(1) AS c, asinh(1) AS d, acosh(2) AS e, atanh(0.5) AS f :: Гиперболические
+SELECT max(1, 5, 3) AS a, min(1, 5, 3) AS b, random() IS NOT NULL AS c, length(randomblob(4)) AS d, abs(random()) % 10 < 10 AS e :: С несколькими аргументами max и min работают по строке (в других базах GREATEST и LEAST); случайные
+# Функции для текста: все
+SELECT length('кот') AS a, octet_length('кот') AS bytes, upper('cat') AS b, lower('CAT') AS c, upper('кот') AS d :: SQLite меняет регистр только латиницы. PostgreSQL — любых букв
+SELECT trim('  кот ') AS a, ltrim('xxкот', 'x') AS b, rtrim('кот!!', '!') AS c, replace('а-б', '-', '_') AS d, substr('программа', 3, 4) AS e, substring('программа', -3) AS f :: Обрезать, заменить, кусок. Счёт с единицы, минус — с конца
+SELECT 'а' || 'б' AS a, concat('x', NULL, 1) AS b, concat_ws(', ', 'а', NULL, 'в') AS c, instr('банан', 'н') AS d :: Склейка через || с NULL даёт NULL, concat пропускает; место вхождения
+SELECT printf('%05.1f', 3.14159) AS a, format('%d руб', 5) AS b, char(1050, 1086, 1090) AS c, unicode('К') AS d, quote('it''s') AS e, hex('AB') AS f, unhex('4142') = x'4142' AS g, length(zeroblob(5)) AS h :: Вывод по образцу; символы и коды; кавычка внутри удваивается; байты
+SELECT 'кот' LIKE '%о%' AS a, 'cat' GLOB 'c*' AS b, like('c%', 'cat') AS c, glob('c*', 'cat') AS d :: LIKE без учёта регистра латиницы, GLOB с учётом. Функции — то же, образец первым
+- 'текст' ~ 'образец', REGEXP_REPLACE(s, 'a', 'b'), SPLIT_PART('a,b', ',', 1), ILIKE :: Регулярные выражения и разбиение в PostgreSQL. В SQLite regexp надо подключать
+# Пропуски и типы: все
+SELECT coalesce(NULL, NULL, 5) AS a, ifnull(NULL, 0) AS b, nullif(5, 5) AS c, 10 / nullif(0, 0) AS safe, iif(1 > 0, 'да', 'нет') AS d, typeof(1.5) AS e :: Первое не пустое; замена; «если равны — NULL», чем спасают от деления на ноль; тип значения
+SELECT CAST('12' AS INTEGER) + 1 AS a, CAST(3.9 AS INTEGER) AS b, CAST(5 AS TEXT) || '!' AS c, '10' < '9' AS d :: Перевод типов. Числа, хранящиеся текстом, сравниваются по буквам: '10' меньше '9'
+SELECT likely(1) AS a, unlikely(0) AS b, likelihood(1, 0.9) AS c :: Подсказки планировщику запросов. Почти никогда не нужны
+# Даты: все функции
+SELECT date('2026-01-31', '+1 month') AS a, date('2026-01-31', 'start of month', '+1 month', '-1 day') AS last, datetime('2026-01-05 10:00', '+90 minutes') AS b, time('10:30') AS c :: Сдвиги: 31 января плюс месяц — 3 марта! Последний день месяца — через начало следующего
+SELECT strftime('%Y-%m', '2026-02-03') AS month, strftime('%w', '2026-02-03') AS dow, strftime('%W', '2026-02-03') AS week, julianday('2026-02-03') - julianday('2026-01-31') AS days, unixepoch('2026-01-01') AS sec, timediff('2026-02-03', '2026-01-31') AS d :: Части даты текстом; разница в днях; секунды с 1970
+SELECT date('now') = current_date AS a, length(current_time) AS b, length(current_timestamp) AS c :: Сейчас, в UTC
+- DATE_TRUNC('month', d), EXTRACT(DOW FROM d), d + INTERVAL '1 day', AGE(a, b), GENERATE_SERIES(a, b, '1 day') :: То же в PostgreSQL. DATE_TRUNC — самая частая функция отчётов
+# JSON: все функции
+! CREATE TABLE t(j TEXT); INSERT INTO t VALUES ('{"имя":"Аня","теги":["a","b"],"адрес":{"город":"Омск"}}')
+SELECT j ->> '$.имя' AS name, j -> '$.теги' AS tags, json_extract(j, '$.адрес.город') AS city, json_array_length(j, '$.теги') AS n FROM t :: Достать: ->> текст, -> кусок JSON
+SELECT value FROM t, json_each(t.j, '$.теги') :: Список внутри ячейки — в строки
+SELECT json_set('{"a":1}', '$.b', 2) AS s, json_insert('{"a":1}', '$.a', 9) AS i, json_replace('{"a":1}', '$.a', 9) AS r, json_remove('{"a":1,"b":2}', '$.a') AS d, json_patch('{"a":1}', '{"b":3}') AS p :: Записать всегда; только новое; только существующее; удалить; слить
+SELECT json_object('a', 1, 'b', json_array(1, 2)) AS o, json_type('[1]') AS t, json_valid('{') AS v, json_quote('x') AS q, json(' [1, 2] ') AS m :: Собрать; тип; верен ли; кавычки; сжать запись
+SELECT json(jsonb('[1]')) AS a, json(jsonb_array(1)) AS b, json(jsonb_object('a', 1)) AS c, json(jsonb_extract('{"a":[1]}', '$.a')) AS d, json(jsonb_set('{}', '$.a', 1)) AS e, json(jsonb_insert('{}', '$.a', 1)) AS f, json(jsonb_replace('{"a":1}', '$.a', 2)) AS g, json(jsonb_remove('{"a":1}', '$.a')) AS h, json(jsonb_patch('{}', '{"a":1}')) AS i :: Двоичные двойники тех же функций: быстрее на больших данных
+# Таблицы: создать, изменить, удалить
+! CREATE TABLE users(id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, age INT CHECK (age >= 0) DEFAULT 18)
+INSERT INTO users(email) VALUES ('a@x'), ('b@x') RETURNING id, age :: Несколько строк сразу; вернуть, что получилось
+INSERT INTO users(id, email, age) VALUES (1, 'a@x', 30) ON CONFLICT(id) DO UPDATE SET age = excluded.age RETURNING * :: Вставить или обновить (upsert)
+INSERT INTO users(email) VALUES ('a@x'); UPDATE users SET age = age + 1 WHERE email = 'a@x' RETURNING age :: Изменить. Без WHERE изменятся все строки!
+INSERT INTO users(email) VALUES ('a@x'); DELETE FROM users WHERE age < 21; SELECT count(*) AS n, changes() AS deleted, total_changes() AS total, last_insert_rowid() AS last FROM users :: Удалить; сколько затронуто; номер последней вставленной
+CREATE TABLE orders(id INTEGER PRIMARY KEY, user_id INT REFERENCES users(id) ON DELETE CASCADE, sum REAL); ALTER TABLE orders ADD COLUMN note TEXT; ALTER TABLE orders RENAME COLUMN sum TO amount; SELECT name FROM pragma_table_info('orders') :: Связь таблиц; новый столбец; переименовать; список столбцов
+CREATE TABLE copy AS SELECT * FROM users; DROP TABLE copy; CREATE VIEW adults AS SELECT * FROM users WHERE age >= 18; SELECT count(*) AS n FROM adults :: Таблица из запроса; удалить; представление — запрос под именем
+CREATE TEMP TABLE tmp(x INT); INSERT INTO tmp SELECT value FROM json_each('[1,2,3]'); SELECT sum(x) AS s FROM tmp :: Временная таблица; вставка из запроса
+- BEGIN; UPDATE …; COMMIT;  или  ROLLBACK; SAVEPOINT p; :: Всё или ничего: перевод денег должен и списать, и зачислить
+# Скорость
+! CREATE TABLE t(id INTEGER PRIMARY KEY, city TEXT, x REAL); CREATE INDEX i_city ON t(city, x)
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Омск' AND x > 5 :: SEARCH USING INDEX — ищет, SCAN — читает всё
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE upper(city) = 'ОМСК' :: Функция над столбцом отключает индекс: SCAN
+EXPLAIN QUERY PLAN SELECT * FROM t WHERE x > 5 :: Индекс (city, x) не помогает, если первого столбца нет в условии
+- CREATE UNIQUE INDEX …, CREATE INDEX … WHERE active = 1, ANALYZE, VACUUM :: Без повторов; только часть строк; обновить статистику; сжать файл
+# Полнотекстовый поиск
+! CREATE VIRTUAL TABLE d USING fts5(text); INSERT INTO d VALUES ('кот спит на окне'), ('пёс бежит в парк'), ('кот и пёс')
+SELECT text, round(bm25(d), 2) AS score, highlight(d, 0, '[', ']') AS h, snippet(d, 0, '<', '>', '…', 3) AS s FROM d WHERE d MATCH 'кот' ORDER BY rank :: Поиск слов с оценкой BM25, подсветкой и отрывком. match(…) — то же функцией
+SELECT soundex('Robert') AS a, soundex('Rupert') AS b, sqlite_version() IS NOT NULL AS c :: Похожие по звучанию латинские имена (доступно не во всех сборках)
+@ sql-joins
+# Соединения: все виды
+! CREATE TABLE a(k INT, x TEXT); CREATE TABLE b(k INT, y TEXT); INSERT INTO a VALUES (1,'a1'),(2,'a2'),(3,'a3'); INSERT INTO b VALUES (2,'b2'),(3,'b3'),(3,'b3+'),(4,'b4')
+SELECT * FROM a JOIN b ON a.k = b.k :: Только совпавшие. Ключ 3 размножился: два совпадения справа — две строки
+SELECT * FROM a LEFT JOIN b USING (k) :: Все слева. USING оставит один столбец k
+SELECT * FROM a RIGHT JOIN b USING (k) :: Все справа
+SELECT * FROM a FULL JOIN b USING (k) :: Все с обеих сторон
+SELECT count(*) AS n FROM a CROSS JOIN b :: Каждая с каждой: 3 × 4
+SELECT * FROM a NATURAL JOIN b :: По всем одинаковым именам. Опасно: новый столбец молча изменит запрос
+SELECT a.* FROM a LEFT JOIN b USING (k) WHERE b.k IS NULL :: Антисоединение: слева без пары
+SELECT * FROM a WHERE EXISTS (SELECT 1 FROM b WHERE b.k = a.k) :: Полусоединение: есть пара, но без размножения
+SELECT a.k, b.y FROM a LEFT JOIN b ON a.k = b.k AND b.y = 'b2' :: Условие на правую таблицу — в ON. В WHERE оно превратит LEFT в обычный JOIN
+SELECT p.k AS a, q.k AS b FROM a p JOIN a q ON p.k < q.k :: Таблица сама с собой: все пары
+# Подзапросы и WITH
+! CREATE TABLE e(id INT, boss INT, name TEXT, pay INT); INSERT INTO e VALUES (1,NULL,'Анна',900),(2,1,'Борис',500),(3,1,'Вера',700),(4,2,'Глеб',300)
+SELECT name, pay - (SELECT AVG(pay) FROM e) AS diff FROM e :: Одно число внутри запроса
+SELECT name FROM e x WHERE pay > (SELECT AVG(pay) FROM e y WHERE y.boss = x.boss) :: Связанный: выполняется для каждой строки. На больших таблицах заменяют окном
+WITH avg_b AS (SELECT boss, AVG(pay) AS m FROM e GROUP BY boss) SELECT name, pay, m FROM e JOIN avg_b USING (boss) :: Именованный шаг: читается сверху вниз
+WITH RECURSIVE t(id, name, lvl) AS (SELECT id, name, 0 FROM e WHERE boss IS NULL UNION ALL SELECT e.id, e.name, lvl + 1 FROM e JOIN t ON e.boss = t.id) SELECT * FROM t :: Рекурсия: дерево начальников любой глубины
+WITH RECURSIVE d(day) AS (VALUES ('2026-01-30') UNION ALL SELECT date(day, '+1 day') FROM d WHERE day < '2026-02-02') SELECT * FROM d :: Все дни подряд: чтобы в отчёте были и дни без продаж
+# Оконные функции: все
+! CREATE TABLE s(g TEXT, d INT, x INT); INSERT INTO s VALUES ('a',1,10),('a',2,20),('a',3,20),('b',1,5),('b',2,15)
+SELECT *, ROW_NUMBER() OVER w AS rn, RANK() OVER w AS rk, DENSE_RANK() OVER w AS dr FROM s WINDOW w AS (PARTITION BY g ORDER BY x DESC) :: При равенстве: номера разные; место с пропуском; место без пропуска
+SELECT *, PERCENT_RANK() OVER (ORDER BY x) AS pr, ROUND(CUME_DIST() OVER (ORDER BY x), 2) AS cd, NTILE(2) OVER (ORDER BY x) AS half FROM s :: Доля места; доля строк не больше; равные части
+SELECT *, LAG(x) OVER w AS prev, LEAD(x, 1, 0) OVER w AS next, x - LAG(x) OVER w AS diff FROM s WINDOW w AS (PARTITION BY g ORDER BY d) :: Предыдущее и следующее; второй аргумент — на сколько шагов, третий — если нет
+SELECT *, FIRST_VALUE(x) OVER w AS f, LAST_VALUE(x) OVER w AS l, NTH_VALUE(x, 2) OVER w AS n2 FROM s WINDOW w AS (PARTITION BY g ORDER BY d ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) :: Для LAST_VALUE границы обязательны: по умолчанию окно кончается текущей строкой
+SELECT *, SUM(x) OVER (PARTITION BY g ORDER BY d) AS running, SUM(x) OVER (PARTITION BY g) AS total, ROUND(1.0 * x / SUM(x) OVER (PARTITION BY g), 2) AS share FROM s :: Нарастающий итог, итог группы, доля
+SELECT *, AVG(x) OVER (ORDER BY g, d ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS ma2 FROM s :: Скользящее среднее. ROWS считает строки, RANGE — значения, GROUPS — группы равных
+SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY g ORDER BY x DESC) AS rn FROM s) WHERE rn = 1 :: Лучшая строка каждой группы. В BigQuery и Snowflake короче: QUALIFY rn = 1
+# Приёмы аналитика
+! CREATE TABLE v(u INT, day TEXT); INSERT INTO v VALUES (1,'2026-01-01'),(1,'2026-01-02'),(1,'2026-01-03'),(1,'2026-01-07'),(2,'2026-01-01'),(2,'2026-01-08')
+WITH x AS (SELECT *, julianday(day) - ROW_NUMBER() OVER (PARTITION BY u ORDER BY day) AS grp FROM v) SELECT u, MIN(day) AS start, COUNT(*) AS days FROM x GROUP BY u, grp :: Серии дней подряд («острова»): дата минус номер одинакова внутри серии
+WITH f AS (SELECT u, MIN(day) AS d0 FROM v GROUP BY u) SELECT CAST(julianday(day) - julianday(d0) AS INT) AS n, COUNT(DISTINCT u) AS users FROM v JOIN f USING (u) GROUP BY n :: Удержание: сколько людей вернулось на n-й день
+SELECT day, COUNT(DISTINCT u) AS dau, (SELECT COUNT(DISTINCT u) FROM v z WHERE z.day BETWEEN date(v.day, '-6 day') AND v.day) AS wau FROM v GROUP BY day :: Посетители за день и за неделю. Недельных нельзя получить сложением дневных
+SELECT x AS median FROM (SELECT x, ROW_NUMBER() OVER (ORDER BY x) AS r, COUNT(*) OVER () AS n FROM (SELECT julianday(day) AS x FROM v)) WHERE r IN ((n + 1) / 2, (n + 2) / 2) :: Медиана там, где нет готовой функции
