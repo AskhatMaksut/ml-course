@@ -200,7 +200,7 @@ s = r.random(1_000_000); k = 5
 top = np.argpartition(-s, k)[:k]; top = top[np.argsort(-s[top])]
 print("топ-5 совпал с полной сортировкой:", np.array_equal(top, np.argsort(-s)[:k]))
 
-g = r.integers(0, 4, 20); v = r.integers(1, 10, 20)
+g = r.integers(0, 4, 20).astype(int); v = r.integers(1, 10, 20)   # astype: в браузере целые 32-битные
 print("средние по группам:", (np.bincount(g, v) / np.bincount(g)).round(2), "проверка группы 0:", v[g == 0].mean().round(2))
 
 a = np.zeros(3, int); a[[0, 0, 2]] += 1; b = np.zeros(3, int); np.add.at(b, [0, 0, 2], 1)

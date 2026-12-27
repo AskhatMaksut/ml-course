@@ -316,26 +316,26 @@ data = lambda n: C[r.integers(0, 5, n)] + .25 * r.normal(size=(n, 2))           
 
 # сеть 2 + время -> шум. Adam и обратный проход руками
 emb = lambda t: np.c_[[g(t / T * np.pi * k) for k in (1, 2, 4) for g in (np.sin, np.cos)]].T
-sz = [8, 128, 128, 2]; P = [q for a, b in zip(sz, sz[1:]) for q in (r.normal(0, (2 / a)**.5, (a, b)), np.zeros(b))]; M = [0 * p for p in P]; V = [0 * p for p in P]; EMA = [p.copy() for p in P]
+sz = [8, 64, 64, 2]; P = [q for a, b in zip(sz, sz[1:]) for q in (r.normal(0, (2 / a)**.5, (a, b)), np.zeros(b))]; M = [0 * p for p in P]; V = [0 * p for p in P]; EMA = [p.copy() for p in P]
 def net(P, x, t):
     A = [np.c_[x, emb(t)]]
     for l in range(3): z = A[-1] @ P[2 * l] + P[2 * l + 1]; A.append(np.maximum(z, 0) if l < 2 else z)
     return A
 N = 4000
 for k in range(1, N + 1):
-    x0 = data(256); t = r.integers(1, T + 1, 256); e = r.normal(size=x0.shape); xt = np.sqrt(ab[t])[:, None] * x0 + np.sqrt(1 - ab[t])[:, None] * e; A = net(P, xt, t); d = 2 * (A[-1] - e) / 256; G = [None] * 6
+    x0 = data(128); t = r.integers(1, T + 1, 128); e = r.normal(size=x0.shape); xt = np.sqrt(ab[t])[:, None] * x0 + np.sqrt(1 - ab[t])[:, None] * e; A = net(P, xt, t); d = 2 * (A[-1] - e) / 128; G = [None] * 6
     for l in (2, 1, 0): G[2 * l], G[2 * l + 1] = A[l].T @ d, d.sum(0); d = (d @ P[2 * l].T) * (A[l] > 0)
     for i in range(6): M[i] = .9 * M[i] + .1 * G[i]; V[i] = .999 * V[i] + .001 * G[i]**2; P[i] = P[i] - .003 * (1 - k / N) * (M[i] / (1 - .9**k)) / (np.sqrt(V[i] / (1 - .999**k)) + 1e-8); EMA[i] = .995 * EMA[i] + .005 * P[i]
 
-def sample(steps, eta, n=3000):                                                                          # eta=1: DDPM, eta=0: DDIM
+def sample(steps, eta, n=1000):                                                                          # eta=1: DDPM, eta=0: DDIM
     x = r.normal(size=(n, 2)); ts = np.linspace(T, 0, steps + 1).round().astype(int)
     for a, b in zip(ts, ts[1:]):
         e = net(EMA, x, np.full(n, a))[-1]; x0 = np.clip((x - np.sqrt(1 - ab[a]) * e) / np.sqrt(ab[a]), -4, 4); e = (x - np.sqrt(ab[a]) * x0) / np.sqrt(1 - ab[a])
         sg = eta * np.sqrt((1 - ab[b]) / (1 - ab[a]) * (1 - ab[a] / ab[b])); x = np.sqrt(ab[b]) * x0 + np.sqrt(np.maximum(1 - ab[b] - sg**2, 0)) * e + sg * r.normal(size=x.shape)
     return x
 print(f"{'':20}в облаках   доли пяти облаков")
-for name, x in (("настоящие", data(3000)), ("DDPM, 200 шагов", sample(200, 1)), ("DDIM, 20 шагов", sample(20, 0)), ("DDIM, 3 шага", sample(3, 0)), ("чистый шум", r.normal(size=(3000, 2)))):
-    D = np.linalg.norm(x[:, None] - C, axis=2); print(f"{name:20}{(D.min(1) < .75).mean():8.2f}    {(np.bincount(D.argmin(1), minlength=5) / 3000).round(2)}")`,
+for name, x in (("настоящие", data(1000)), ("DDPM, 200 шагов", sample(200, 1)), ("DDIM, 20 шагов", sample(20, 0)), ("DDIM, 3 шага", sample(3, 0)), ("чистый шум", r.normal(size=(1000, 2)))):
+    D = np.linalg.norm(x[:, None] - C, axis=2); print(f"{name:20}{(D.min(1) < .75).mean():8.2f}    {(np.bincount(D.argmin(1), minlength=5) / len(x)).round(2)}")`,
 String.raw`<p>Крошечная сеть, которую учили только угадывать шум, научилась рисовать пять облаков, и почти поровну каждое: пропажи видов, как у GAN, нет. Двадцать шагов без добавления шума лишь немного уступают двумстам, а трёх уже мало: путь кривой, и большие шаги срезают углы.</p><h3>Как получают большие картинки</h3><ol><li>VAE сжимает 1024 × 1024 × 3 в код в десятки раз меньше: <b>латентная диффузия</b>.</li><li>Сеть — U-Net или трансформер (DiT) по кусочкам кода.</li><li>Текст входит через перекрёстное внимание или общей последовательностью.</li><li>Рисование за 20–50 шагов, после дистилляции (consistency) — за 1–4.</li></ol><h3>Не только картинки</h3><p>Звук, видео, форма белков, траектории роботов, заполнение пропусков в рядах. Для текста диффузия возможна, но пока чаще проигрывает авторегрессии.</p>`,
 ['Забыть подать сети время t: уровень шума она должна знать.','Рисовать обычными весами вместо усреднённых (EMA): качество заметно хуже.','Ставить огромную силу управления: картинки перенасыщены и одинаковы.'],
 [['Что предсказывает сеть в DDPM?',['Класс картинки','Добавленный шум','Номер шага'],1,'По шуму и x<sub>t</sub> сразу восстанавливается x₀.'],['Чем DDIM отличается от DDPM?',['Не добавляет новый шум, поэтому шагов нужно меньше','Учит другую сеть','Работает только с текстом'],0,'Сеть та же, отличается способ рисования.']],
