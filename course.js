@@ -75,10 +75,27 @@ const sound=k=>dispatchEvent(new CustomEvent('course:sound',{detail:k}));
 // Если результат — список [код, результат, пояснение], это несколько похожих функций, у каждой свой ответ (tools/build_ref.py)
 const item=r=>Array.isArray(r[2])?`<div class="itm">${r[1]?`<p class="itx">${esc(r[1])}</p>`:''}${r[0]?`<pre class="set">${esc(r[0])}</pre>`:''}${r[2].map(([c,o,t])=>item1([c,t,o])).join('')}</div>`:item1(r);
 const item1=r=>r[0]==='!'?`<pre class="set">${esc(r[1])}</pre>`:`<div class="it"><code>${esc(r[0])}</code>${r[2]?`<pre>${esc(r[2])}</pre>`:''}${r[1]?`<p>${esc(r[1])}</p>`:''}</div>`;
-const refN=a=>a.reduce((s,r)=>s+(r[0]==='!'?0:Array.isArray(r[2])?r[2].length:1),0),refAll=id=>[...REF[id],...(REF_FULL[id]||[])];
+const refN=a=>a.reduce((s,r)=>s+(r[0]==='!'?0:Array.isArray(r[2])?r[2].length:1),0);
+// Полный список (ref-full.js) разобран по урокам о функциях (lessons-fn*.js). Что не вошло ни в один, остаётся в справочнике своего урока
+const FNSRC=l=>Object.entries(l.src).flatMap(([id,a])=>a.map(i=>REF_FULL[id][i])),inFn=new Set(LESSONS.filter(l=>l.fn).flatMap(l=>Object.entries(l.src).flatMap(([id,a])=>a.map(i=>id+i))));
+const refAll=id=>{const l=LESSONS.find(x=>x.id===id);return l.fn?FNSRC(l):[...REF[id],...(REF_FULL[id]||[]).filter((_,i)=>!inFn.has(id+i))]};
+const fnOf=id=>LESSONS.filter(l=>l.fn&&(l.les===id||l.src[id]));
+// Код для редактора из первых примеров группы. Проверяет tools/check_fn.py
+const SQLR=/^(SELECT|WITH|VALUES|EXPLAIN|PRAGMA)\b/,SQLH=/^(CREATE|INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|BEGIN)\b/,NOPY=/\btorch|catboost|optuna|\bshap\b|peft|transformers|gymnasium|fastapi/;
+const cutLast=c=>{let d=0,q='',k=0;const one=i=>/^(with|for|if|while|try|def|class|else|except|finally)\b/.test(c.slice(c.lastIndexOf('\n',i-1)+1,i));for(let i=0;i<c.length;i++){const x=c[i];if(q){if(x==='\\')i++;else if(c.startsWith(q,i)){i+=q.length-1;q=''}}else if(x==='"'||x==="'"){q=c.startsWith(x+x+x,i)?x+x+x:x;i+=q.length-1}else if('([{'.includes(x))d++;else if(')]}'.includes(x))d--;else if(!d&&(x===';'?!one(i):x==='\n')&&c.slice(i+1).trim()&&(x===';'?!one(i):!/^(\s|except|else|elif|finally)/.test(c.slice(i+1))))k=i+1}return[c.slice(0,k).trim().replace(/;$/,''),c.slice(k).trim()]};
+const tryCode=([n,a])=>{const set=a.filter(r=>r[0]==='!').map(r=>r[1]).join('\n'),T=[];
+ for(const r of a){if(T.length>=6)break;if(r[0]==='!')continue;const multi=Array.isArray(r[2]),t=multi?r[1]||(r[2][0]||[])[2]:r[1];
+  if(multi){const x=r[2].filter(x=>x[1]);if(x.length)T.push([t,r[0],x.map(x=>x[0]).slice(0,4)])}else if(r[2]){const[h,l]=SQLR.test(r[0])?['',r[0]]:cutLast(r[0]);T.push([t,h,[l]])}}
+ if(!T.length||NOPY.test(set+T.map(x=>x[1]+x[2]).join()))return'';
+ const note=t=>t?'\n# '+(t.length>90?t.slice(0,87).replace(/\s+\S*$/,'')+'…':t):'';
+ if(T.some(x=>SQLH.test(x[1])||SQLR.test(x[2][0]))||/^CREATE /.test(set)){return`import sqlite3, pandas as pd\ndb = sqlite3.connect(":memory:")\n`+(set?`db.executescript("""${set.replace(/; /g,';\n')}""")\n`:'')+T.filter(x=>SQLR.test(x[2][0])).map(x=>`${note(x[0])}\n${x[1]?`db.executescript("""${x[1]}""")\n`:''}print(pd.read_sql("""${x[2][0]}""", db))`).join('\n')}
+ return'import numpy as np, pandas as pd, math\n'+(set?set+'\n':'')+T.map(([t,h,L])=>`${note(t)}\n${h?h+'\n':''}${L.map(l=>/^print\(|^(for|if|with|def|class|while|try|import|from|del|assert|match|async|raise)\b|^[\w.\[\], "]+ [-+*/|&]?= /.test(l)?l:`print(${l})`).join('\n')}`).join('\n')};
+const tryOf=(l,i,g)=>(FN_TRY[l.id]||{})[i]||tryCode(g);
+window.courseTry=()=>LESSONS.filter(l=>l.fn).flatMap(l=>FNSRC(l).map((g,i)=>[l.id+'-'+i,tryOf(l,i,g)]));
 const refC=id=>refAll(id).reduce((s,g)=>s+refN(g[1]),0);
 const rgrp=([n,a],i)=>`<details class="vmod"${i?'':' open'}><summary><h3>${esc(n)}</h3><small>${refN(a)}</small></summary>${a.map(item).join('')}</details>`;
-const refs=id=>`<h3 class="rpart">Главное</h3>${REF[id].map(rgrp).join('')}<h3 class="rpart">Полный разбор: всё остальное</h3>${(REF_FULL[id]||[]).map(g=>rgrp(g,1)).join('')}`;
+const refs=id=>refAll(id).map(rgrp).join('');
+const fnLinks=id=>{const a=fnOf(id);return a.length?`<div class="simple"><b>Уроки по функциям этой темы</b>${a.map(l=>`<a href="#lesson-${l.id}">${l.t}</a>`).join('<br>')}</div>`:''};
 
 const editor=(id,code,btn)=>`<textarea id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="${Math.min(code.split('\n').length+1,22)}" aria-label="Код на Python">${esc(code)}</textarea>
 <div class="row"><button class="main" id="${id}-run">${btn}</button><button id="${id}-reset">Вернуть исходный код</button></div><pre class="out" id="${id}-out" aria-live="polite" hidden></pre>`;
@@ -104,27 +121,51 @@ function tabs(bar,nav,names,panels,onshow){
 const expert=(id,x)=>`<div class="text" data-t="4"><p class="flab">Необязательная часть для тех, кто хочет знать тему глубоко. При первом прохождении её можно пропустить.</p>${x.a}</div>
 <div class="wide xpc" data-t="4"><h2>Проверяем кодом</h2>${editor('xp',S.code[id+'-xp']||x.code,'Запустить')}<div id="xp-res"><p class="flab">Что получается:</p><pre class="out fres"><div class="tx">${esc(EXPERT_OUT[id])}</div></pre></div></div>
 <div class="text" data-t="4"><h2>Разбираем результат</h2>${x.b}<h2>Вопросы экспертного уровня</h2><p>Сначала ответьте вслух сами, потом откройте ответ.</p>${x.iq.map(([q,a])=>`<details class="xq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+const quizHtml=(l,n)=>`<div id="quiz">${l.quiz.map((q,i)=>`<fieldset><legend>${q[0]}</legend>${[0,1,2].map(k=>(k+n+i*2)%3).map(j=>[q[1][j],j]).map(([a,j])=>`<label class="check"><input type="radio" name="q${i}" id="q-${l.id}-${i}-${j}"${S.quiz[l.id+i]===j?' checked':''}><span>${a}</span></label>`).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</div>`;
+// Вопросы и кнопка завершения одинаковы у всех уроков
+function quizWire(l,next){
+ const mark=()=>[...$('quiz').children].forEach((f,i)=>{const c=S.quiz[l.id+i],q=l.quiz[i];f.querySelectorAll('label').forEach(x=>{const j=+x.firstChild.id.slice(-1);x.className='check'+(j===c?(j===q[2]?' right':' wrong'):'')});f.querySelector('.why').textContent=c==null?'':c===q[2]?'Верно. '+q[3]:'Неверно. Подумайте ещё и выберите другой вариант.'});mark();
+ $('quiz').onchange=e=>{const[i,j]=e.target.id.split('-').slice(-2).map(Number);S.quiz[l.id+i]=j;save();mark();sound(j===l.quiz[i][2]?'ok':'no')};
+ $('fin').onclick=()=>{S.done[l.id]=1;save();sound('level');location.hash=next?'lesson-'+next.id:'program'};
+}
+// Урок о функциях: главное, затем части по шагам с редактором, задание и вопросы
+function fnLesson(n){
+ const l=LESSONS[n],next=LESSONS[n+1],prev=LESSONS[n-1],G=FNSRC(l),cnt=G.reduce((s,g)=>s+refN(g[1]),0),par=LESSONS.find(x=>x.id===l.les);S.last=l.id;save();
+ $('lh').innerHTML=`<p style="font-size:16px">Урок ${n+1} из ${LESSONS.length} · ${LEVELS[MODULES[l.m].level-1][0]} · ${MODULES[l.m].name}</p><h1>${l.t}</h1><p>${l.goal}</p><div class="tabs" id="ltabs" role="group" aria-label="Части урока"></div>`;
+ $('lb').innerHTML=`<div class="text" data-t="0"><div class="simple"><b>Простыми словами</b>${l.s}</div><h2>Что нужно чаще всего</h2><ul>${l.pick.map(x=>`<li>${x}</li>`).join('')}</ul><h2>Типичные ошибки</h2><ul>${l.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h2>План урока</h2><p>Частей: ${G.length}, функций и приёмов: ${cnt}. Проходите по одной части за раз.</p><ol>${G.map(g=>`<li>${esc(g[0])}</li>`).join('')}</ol><p>Сначала полезно пройти урок <a href="#lesson-${par.id}">«${par.t}»</a>.</p></div>`;
+ $('practice').innerHTML=`<div class="wide refs" data-t="1"><h2>Функции по шагам</h2><p>Прочитайте пояснение, посмотрите на код и его результат. Потом измените числа в редакторе внизу части и запустите. <small id="pyst" role="status"></small></p><label class="f" style="max-width:420px">Найти в этом уроке<input id="lrs" type="search" autocomplete="off"></label><p id="lrn" role="status" hidden></p><div id="lrf"></div><div id="fst">${G.map((g,i)=>`<details class="vmod" data-i="${i}"${i?'':' open'}><summary><h3>${i+1}. ${esc(g[0])}</h3><small>${refN(g[1])}</small></summary>${g[1].map(item).join('')}<div class="ftry"></div>${i<G.length-1?`<div class="row fnx"><button data-nx="${i+1}">Дальше: ${esc(G[i+1][0])}</button></div>`:''}</details>`).join('')}</div></div>
+<div class="wide" data-t="2"><h2>Задание</h2><p>${l.task.q}</p>${editor('task',S.code[l.id+'-task']||l.task.start,'Проверить')}<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Показать решение</summary><pre>${esc(l.task.sol)}</pre></details></div>
+<div class="wide" data-t="3"><h2>Вопросы</h2>${quizHtml(l,n)}</div>
+<div class="wide" id="lnav"><div class="nav2 tb1"></div><div class="nav2 tb2"><a class="btn" href="#lesson-${prev.id}">Назад: ${prev.t}</a><button class="main" id="fin">${next?'Завершить урок и дальше':'Завершить курс'}</button></div></div>`;
+ tabs($('ltabs'),$('lnav'),['Главное','Функции','Практика','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>0;$('practice').classList.toggle('thin',i<1)});
+ // Редактор части появляется, когда её открыли
+ const D=[...$('fst').children],fill=d=>{const b=d.querySelector('.ftry'),i=d.dataset.i,c=tryOf(l,i,G[i]);if(!d.open||b.firstChild)return;if(!c){if(NOPY.test(JSON.stringify(G[i])))b.innerHTML='<p class="flab">Этой библиотеки нет в браузере. Скопируйте код в Google Colab и запустите там.</p>';return}b.innerHTML='<h4>Попробуйте сами</h4>'+editor('fn'+i,S.code[l.id+'-'+i]||c,'Запустить');wire('fn'+i,l.id+'-'+i,c,'','Запустить')};
+ D.forEach(d=>{fill(d);d.addEventListener('toggle',()=>fill(d))});
+ $('fst').onclick=e=>{const b=e.target.closest('[data-nx]');if(!b)return;const d=D[b.dataset.nx];b.closest('details').open=false;d.open=true;d.scrollIntoView({behavior:'instant',block:'start'});d.querySelector('summary').focus({preventScroll:true})};
+ $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('fst').hidden=!!q;$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этом уроке такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=h.map(x=>item(x[2])).join('')};
+ need=[l.task.start,l.task.sol,G.map((g,i)=>tryOf(l,i,g)).find(Boolean)||''].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
+ wire('task',l.id+'-task',l.task.start,l.task.check,'Проверить',k=>{if(k==='ok'){S.task[l.id]=1;save()}});
+ quizWire(l,next);
+}
 function lesson(n){
- const l=LESSONS[n],xp=EXPERT[l.id],next=LESSONS[n+1],prev=LESSONS[n-1];S.last=l.id;save();
+ const l=LESSONS[n];if(l.fn)return fnLesson(n);const xp=EXPERT[l.id],next=LESSONS[n+1],prev=LESSONS[n-1];S.last=l.id;save();
  $('lh').innerHTML=`<p style="font-size:16px">Урок ${n+1} из ${LESSONS.length} · ${LEVELS[MODULES[l.m].level-1][0]} · ${MODULES[l.m].name}</p><h1>${l.t}</h1><p>${l.goal}</p><div class="tabs" id="ltabs" role="group" aria-label="Части урока"></div>`;
  $('lb').innerHTML=`<div class="text" data-t="0">${window.lessonVideos?lessonVideos(l.id):''}<div class="simple"><b>Простыми словами</b>${l.s}</div>${l.body}</div><div class="text" data-t="1"><h2>Разбор по шагам</h2>${l.dig}<h2>Типичные ошибки</h2><ul>${l.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="sum"><h3>Конспект</h3><ul>${l.sum.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
  $('practice').innerHTML=`<div class="wide" data-t="2"><h2>Пример</h2><p>${l.ex.q}</p>${editor('ex',S.code[l.id+'-ex']||l.ex.code,'Запустить')}<small><span id="pyst" role="status"></span> Ctrl + Enter тоже запускает код.</small></div>
 <div class="wide" data-t="2"><h2>Задание</h2><p>${l.task.q}</p>${editor('task',S.code[l.id+'-task']||l.task.start,'Проверить')}<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Показать решение</summary><pre>${esc(l.task.sol)}</pre></details>${(a=>a.length?`<p>Челленджи по этой теме: ${a.map(c=>`<a href="#${c.h}">${c.t}</a>`).join(', ')}</p>`:'')([...MISSIONS.filter(m=>m.les===l.id).map(m=>({t:'миссия «'+m.t+'»',h:'mission-'+m.id})),...GAMES.filter(g=>g.les===l.id).map(g=>({t:'игра «'+g.t+'»',h:'game-'+g.id})),...CHALLENGES.filter(c=>c.les===l.id).map(c=>({t:c.t,h:'challenge-'+c.id}))])}</div>
-<div class="wide refs" data-t="3"><h2>Все функции темы</h2><p><b>Записей с пояснением: ${refC(l.id)}.</b> Слева код, под ним его настоящий результат, рядом пояснение. Рамкой выделены исходные данные. Строки без результата даны для справки: это термины и код, который здесь не запускается. Учить всё наизусть не нужно: начните с части «Главное», остальное открывайте, когда понадобится.</p><label class="f" style="max-width:420px">Найти в этой теме<input type="search" id="lrs" autocomplete="off"></label><p id="lrn" role="status" hidden></p><div id="lrf">${refs(l.id)}</div></div>
+<div class="wide refs" data-t="3"><h2>Справочник</h2><p>Коротко самое нужное: слева код, рядом пояснение. Подробно, с примерами и заданиями, функции разобраны в отдельных уроках.</p>${fnLinks(l.id)}<label class="f" style="max-width:420px">Найти в этой теме<input type="search" id="lrs" autocomplete="off"></label><p id="lrn" role="status" hidden></p><div id="lrf">${refs(l.id)}</div></div>
 ${expert(l.id,xp)}
 <div class="wide" data-t="5"><h2>Самостоятельно</h2><p>${l.hw}</p></div>
-<div class="wide" data-t="5"><h2>Вопросы</h2><div id="quiz">${l.quiz.map((q,i)=>`<fieldset><legend>${q[0]}</legend>${[0,1,2].map(k=>(k+n+i*2)%3).map(j=>[q[1][j],j]).map(([a,j])=>`<label class="check"><input type="radio" name="q${i}" id="q-${l.id}-${i}-${j}"${S.quiz[l.id+i]===j?' checked':''}><span>${a}</span></label>`).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</div></div>
+<div class="wide" data-t="5"><h2>Вопросы</h2>${quizHtml(l,n)}</div>
 <div class="wide" id="lnav"><div class="nav2 tb1"></div><div class="nav2 tb2">${prev?`<a class="btn" href="#lesson-${prev.id}">Назад: ${prev.t}</a>`:'<a class="btn" href="#program">К программе</a>'}<button class="main" id="fin">${next?'Завершить урок и дальше':'Завершить курс'}</button></div></div>`;
  const dm=[...$('demos').children].filter(x=>(l.demo||[]).includes(x.id));
- tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Все функции','Эксперт','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
+ tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Справочник','Эксперт','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
  $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этой теме такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=q?h.map(x=>item(x[2])).join(''):refs(l.id)};
  need=[l.ex.code,l.task.start,l.task.sol,xp.code].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
  wire('ex',l.id+'-ex',l.ex.code,'','Запустить');
  wire('xp',l.id+'-xp',xp.code,'','Запустить');$('xp-run').addEventListener('click',()=>$('xp-res').hidden=true);
  wire('task',l.id+'-task',l.task.start,l.task.check,'Проверить',k=>{if(k==='ok'){S.task[l.id]=1;save()}});
- const mark=()=>[...$('quiz').children].forEach((f,i)=>{const c=S.quiz[l.id+i],q=l.quiz[i];f.querySelectorAll('label').forEach(x=>{const j=+x.firstChild.id.slice(-1);x.className='check'+(j===c?(j===q[2]?' right':' wrong'):'')});f.querySelector('.why').textContent=c==null?'':c===q[2]?'Верно. '+q[3]:'Неверно. Подумайте ещё и выберите другой вариант.'});mark();
- $('quiz').onchange=e=>{const[i,j]=e.target.id.split('-').slice(-2).map(Number);S.quiz[l.id+i]=j;save();mark();sound(j===l.quiz[i][2]?'ok':'no')};
- $('fin').onclick=()=>{S.done[l.id]=1;save();sound('level');location.hash=next?'lesson-'+next.id:'program'};
+ quizWire(l,next);
 }
 // Челленджи: полные очки за своё решение, половина — если сначала открыли готовое
 const pts=c=>S.ch[c.id]?CH_POINTS[c.lv]*(S.ch[c.id]===2?.5:1):0;
@@ -292,6 +333,7 @@ function progress(){
  $('nq').textContent=`${LESSONS.reduce((s,l)=>s+l.quiz.filter((_,i)=>right(l,i)).length,0)} из ${LESSONS.reduce((s,l)=>s+l.quiz.length,0)}`;
  const cur=LESSONS.find(l=>l.id===S.last&&!S.done[l.id])||first||LESSONS[0],began=d||S.last;
  $('go').href=$('cont').href='#lesson-'+cur.id;$('go').textContent=!first?'Курс пройден, повторить':began?`Продолжить: урок ${LESSONS.indexOf(cur)+1}`:'Начать первый урок';$('cont').textContent=began?'Продолжить':'Начать';
+ $('allfnl').innerHTML=MODULES.map((m,k)=>{const a=LESSONS.filter(l=>l.fn&&l.m===k);return a.length?`<details class="vmod"><summary><h3>${m.name}</h3><small>${a.length}</small></summary><ol>${a.map(l=>`<li><a href="#lesson-${l.id}">${l.t.replace(/^Функции[^:]*: /,'').replace(/^[а-яё]/,x=>x.toUpperCase())}</a>${S.done[l.id]?' — пройден':''}</li>`).join('')}</ol></details>`:''}).join('');
  const was=[...document.querySelectorAll('.lvl')].map(d=>d.open);
  $('mods').innerHTML=LEVELS.map((v,z)=>{const L=LESSONS.filter(l=>MODULES[l.m].level===z+1);return `<details class="lvl" id="level-${z+1}"${was[z]?' open':''}><summary class="lev"><span class="num">${v[0]}</span><small>${L.length} уроков, пройдено ${L.filter(l=>S.done[l.id]).length}</small><p>${v[1]}</p></summary>${MODULES.map((m,k)=>m.level!==z+1?'':`<div class="mod"><h3>${m.name}<small>${(a=>`пройдено ${a.filter(l=>S.done[l.id]).length} из ${a.length}`)(LESSONS.filter(l=>l.m===k))} · <a href="#${MODSET[k]}">полный урок</a></small></h3><ol>${LESSONS.map((l,i)=>l.m!==k?'':`<li><a href="#lesson-${l.id}"><b>${i+1}</b><span><b>${l.t}</b>${l.goal}</span><em>${S.done[l.id]?'Пройден':S.task[l.id]?'Задание решено':''}</em></a></li>`).join('')}</ol></div>`).join('')}</details>`}).join('');
 }
