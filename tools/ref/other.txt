@@ -29,7 +29,7 @@ np.linalg.matrix_power(np.array([[0.9, 0.1], [0.5, 0.5]]), 50) :: Цепь Ма�
 ! from scipy import sparse as S; import scipy.sparse.linalg as L; A = S.csr_array([[4.0, 0, 1], [0, 3, 0], [1, 0, 2]])
 A.nnz, A.data, A.indices, A.indptr, A.toarray()[0], A.T.shape, (A @ [1, 1, 1]), A.sum(1) :: Хранит только ненулевые: значения, столбцы, начала строк
 [f(A).format for f in (S.csr_array, S.csc_array, S.coo_array, S.lil_array, S.dok_array, S.bsr_array, S.dia_array)] :: csr — строки и умножение; csc — столбцы; coo — собрать из троек; lil и dok — менять по одному
-S.eye_array(2).toarray(), S.diags_array([1, 2]).toarray(), S.random_array((3, 3), density=0.3, rng=np.random.default_rng(0)).nnz, S.hstack([A, A]).shape, S.vstack([A, A]).shape, S.kron(A, A).shape, S.block_diag([A, A]).shape, S.triu(A).nnz, S.issparse(A) :: Создать и соединить
+S.eye_array(2).toarray(), S.diags_array([1, 2]).toarray(), S.random_array((3, 3), density=0.3, random_state=0).nnz, S.hstack([A, A]).shape, S.vstack([A, A]).shape, S.kron(A, A).shape, S.block_diag([A, A]).shape, S.triu(A).nnz, S.issparse(A) :: Создать и соединить
 L.spsolve(A.tocsc(), [1, 2, 3]), L.cg(A, np.array([1.0, 2, 3]))[0], L.lsqr(A, np.array([1.0, 2, 3]))[0], L.eigsh(A, k=1)[0], L.svds(A, k=1)[1], L.norm(A) :: Решить систему точно и по шагам; несколько собственных и сингулярных чисел огромной матрицы
 - S.save_npz("a.npz", A), S.load_npz("a.npz"), L.gmres, L.bicgstab, L.splu, L.LinearOperator :: Файл; для несимметричных; разложение; матрица, заданная только умножением
 @ ma-derivative

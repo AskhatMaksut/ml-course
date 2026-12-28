@@ -3759,7 +3759,7 @@
 ]
 },
 "from scipy import sparse as S; import scipy.sparse.linalg as L; A = S.csr_array([[4.0, 0, 1], [0, 3, 0], [1, 0, 2]])\u0000[f(A).format for f in (S.csr_array, S.csc_array, S.coo_array, S.lil_array, S.dok_array, S.bsr_array, S.dia_array)]": "['csr', 'csc', 'coo', 'lil', 'dok', 'bsr', 'dia']",
-"from scipy import sparse as S; import scipy.sparse.linalg as L; A = S.csr_array([[4.0, 0, 1], [0, 3, 0], [1, 0, 2]])\u0000S.eye_array(2).toarray(), S.diags_array([1, 2]).toarray(), S.random_array((3, 3), density=0.3, rng=np.random.default_rng(0)).nnz, S.hstack([A, A]).shape, S.vstack([A, A]).shape, S.kron(A, A).shape, S.block_diag([A, A]).shape, S.triu(A).nnz, S.issparse(A)": {
+"from scipy import sparse as S; import scipy.sparse.linalg as L; A = S.csr_array([[4.0, 0, 1], [0, 3, 0], [1, 0, 2]])\u0000S.eye_array(2).toarray(), S.diags_array([1, 2]).toarray(), S.random_array((3, 3), density=0.3, random_state=0).nnz, S.hstack([A, A]).shape, S.vstack([A, A]).shape, S.kron(A, A).shape, S.block_diag([A, A]).shape, S.triu(A).nnz, S.issparse(A)": {
 "head": "",
 "rows": [
 [
@@ -3771,7 +3771,7 @@
 "[[1., 0.],\n [0., 2.]]"
 ],
 [
-"S.random_array((3, 3), density=0.3, rng=np.random.default_rng(0)).nnz",
+"S.random_array((3, 3), density=0.3, random_state=0).nnz",
 "3"
 ],
 [
@@ -10750,7 +10750,7 @@
 "try: int(\"x\")\nexcept (ValueError, TypeError) as e: print(\"плохо:\", e)\nelse: print(\"без ошибки\")\nfinally: print(\"всегда\")": "плохо: invalid literal for int() with base 10: 'x'\nвсегда",
 "class МояОшибка(ValueError): ...\ntry:\n    try: 1 / 0\n    except ZeroDivisionError as e: raise МояОшибка(\"деление\") from e\nexcept МояОшибка as e: print(e, \"|\", repr(e.__cause__))": "деление | ZeroDivisionError('division by zero')",
 "try: raise ExceptionGroup(\"две\", [ValueError(1), KeyError(2)])\nexcept* ValueError as g: print(\"поймали\", g.exceptions)\nexcept* KeyError as g: print(\"и\", g.exceptions)": "поймали (ValueError(1),)\nи (KeyError(2),)",
-"try: assert 1 > 2, \"проверка\"\nexcept AssertionError as e: e.add_note(\"заметка\"); print(e, e.__notes__)": "проверка ['заметка']",
+"try: assert 1 > 2, \"проверка\"\nexcept AssertionError as x: x.add_note(\"заметка\"); e = x; print(e, e.__notes__)": "проверка ['заметка']",
 "with open(\"a.txt\", \"w\", encoding=\"utf-8\") as f: f.write(\"раз\\nдва\\n\")\nwith open(\"a.txt\", encoding=\"utf-8\") as f: print([l.rstrip() for l in f])": "['раз', 'два']",
 "with open(\"a.txt\", \"w+\") as f: f.writelines([\"a\\n\", \"b\\n\"]); f.seek(0); print(repr(f.readline()), f.readlines(), f.tell())": "'a\\n' ['b\\n'] 4",
 "from pathlib import Path as P; p = P(\"d/отчёт.tar.gz\"); p.name, p.stem, p.suffix, p.suffixes, p.parent, p.parts, p.anchor, p.drive, p.root": {
@@ -10860,8 +10860,8 @@
 ]
 ]
 },
-"from pathlib import Path as P; P(\"d/e\").mkdir(parents=True); P(\"d/a.py\").touch(); P(\"d/e/b.py\").touch(); sorted(map(str, P(\"d\").iterdir())), sorted(map(str, P(\"d\").glob(\"*.py\"))), sorted(map(str, P(\"d\").rglob(\"*.py\"))), [(str(r), f) for r, d, f in P(\"d\").walk()][0]": {
-"head": "from pathlib import Path as P; P(\"d/e\").mkdir(parents=True); P(\"d/a.py\").touch(); P(\"d/e/b.py\").touch()",
+"from pathlib import Path as P; P(\"d/e\").mkdir(parents=True, exist_ok=True); P(\"d/a.py\").touch(); P(\"d/e/b.py\").touch(); sorted(map(str, P(\"d\").iterdir())), sorted(map(str, P(\"d\").glob(\"*.py\"))), sorted(map(str, P(\"d\").rglob(\"*.py\"))), [(str(r), f) for r, _, f in P(\"d\").walk()][0]": {
+"head": "from pathlib import Path as P; P(\"d/e\").mkdir(parents=True, exist_ok=True); P(\"d/a.py\").touch(); P(\"d/e/b.py\").touch()",
 "rows": [
 [
 "sorted(map(str, P(\"d\").iterdir()))",
@@ -10876,7 +10876,7 @@
 "['d/a.py', 'd/e/b.py']"
 ],
 [
-"[(str(r), f) for r, d, f in P(\"d\").walk()][0]",
+"[(str(r), f) for r, _, f in P(\"d\").walk()][0]",
 "('d', ['a.py'])"
 ]
 ]
