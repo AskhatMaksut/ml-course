@@ -73,8 +73,16 @@ window.courseRun=run;
 const sound=k=>dispatchEvent(new CustomEvent('course:sound',{detail:k}));
 // Справочник: строка = [код, пояснение, результат?], исходные данные = ['!', код].
 // Если результат — список [код, результат, пояснение], это несколько похожих функций, у каждой свой ответ (tools/build_ref.py)
-const item=r=>Array.isArray(r[2])?`<div class="itm">${r[1]?`<p class="itx">${esc(r[1])}</p>`:''}${r[0]?`<pre class="set">${esc(r[0])}</pre>`:''}${r[2].map(([c,o,t])=>item1([c,t,o])).join('')}</div>`:item1(r);
-const item1=r=>r[0]==='!'?`<pre class="set">${esc(r[1])}</pre>`:`<div class="it"><code>${esc(r[0])}</code>${r[2]?`<pre>${esc(r[2])}</pre>`:''}${r[1]?`<p>${esc(r[1])}</p>`:''}</div>`;
+// Разбор функции (ref-deep.js, собирает tools/build_deep.py): вызов, как работает, где пригодится, осторожно, параметры, что вернулось
+for(const[id,A]of Object.entries(REF_DEEP.l))for(const[g,r,k,f,o]of A){const w=REF_FULL[id][g][1][r],t=k<0?w:w[2][k];(t.z=t.z||[]).push([f,o])}
+const OWN={ndarray:'массива',DataFrame:'таблицы',Series:'столбца',Tensor:'тензора',str:'строки',list:'списка',dict:'словаря',set:'множества',Axes:'осей графика',DatetimeIndex:'ряда дат',Timestamp:'даты',Generator:'генератора случайных чисел'},shown=new Set();
+const ADV=/^(Не используйте|Берите|Начните|Всегда|Пишите|Напрямую|Потом|Старый|Почти|Меняет|Редко|Удобнее|Попробуйте|Хорош|Сделайте|Обычный выбор|Не нужен|То же|Вместе|Внутри|Только|\d)/;const deep=([f,o])=>{if(shown.has('f'+f))return'';shown.add('f'+f);const[n,k,own,d,p]=REF_DEEP.f[f],D=REF_DEEP.d[d],P=(p||[]).filter(Array.isArray),rare=(p||[]).find(x=>!Array.isArray(x)),nm=n.replace(/^…/,'');
+ const arg=([a,,v])=>a+(v==null?'':'='+v),must=P.filter(x=>x[2]==null&&x[0][0]!=='*'),opt=P.filter(x=>!must.includes(x)),call=/[psn]/.test(k)?nm:p?`${nm}(${[...must,...opt.slice(0,3)].map(arg).join(', ')}${opt.length>3||rare?', …':''})`:nm+'(…)';
+ const note=[k==='p'?'Пишется без скобок.':'',own&&OWN[own]&&k!=='s'?`Вызывается у ${OWN[own]}.`:'',o?`Тип ответа в примере: ${esc(o)}.`:''].filter(Boolean).join(' ');
+ return`<div class="rz"><code>${esc(call)}</code>${!D?'':`<ul>${['Как работает','Где пригодится','Осторожно'].map((t,i)=>D[i]?`<li><b>${i===1&&ADV.test(D[1])?'Совет':t}:</b> ${esc(D[i])}</li>`:'').join('')}</ul>`}${note?`<p class="rzo">${note}</p>`:''}${P.length?`<details><summary>Параметры: ${P.length+(rare||0)}</summary><dl>${P.map(([a,t,v])=>`<dt>${esc(a)}${v==null?a[0]==='*'?'':' <i>обязательный</i>':` <i>если не писать: ${esc(v)}</i>`}</dt><dd>${esc(REF_DEEP.p[t])}</dd>`).join('')}</dl>${rare?`<p class="rzo">Редкие настройки, ещё ${rare}: они описаны в справке библиотеки.</p>`:''}</details>`:''}</div>`};
+const rowsOf=a=>{shown.clear();return a.map(item).join('')};
+const item=r=>Array.isArray(r[2])?`<div class="itm">${r[1]?`<p class="itx">${esc(r[1])}</p>`:''}${r[0]?`<pre class="set">${esc(r[0])}</pre>`:''}${r[2].map(x=>{const[c,o,t]=x;return item1([c,t,o],x.z)}).join('')}</div>`:item1(r,r.z);
+const item1=(r,z)=>r[0]==='!'?`<pre class="set">${esc(r[1])}</pre>`:`<div class="it"><code>${esc(r[0])}</code>${r[2]?`<pre>${esc(r[2])}</pre>`:''}${r[1]?`<p>${esc(r[1])}</p>`:''}${(z||[]).map(deep).join('')}</div>`;
 const refN=a=>a.reduce((s,r)=>s+(r[0]==='!'?0:Array.isArray(r[2])?r[2].length:1),0);
 // Полный список (ref-full.js) разобран по урокам о функциях (lessons-fn*.js). Что не вошло ни в один, остаётся в справочнике своего урока
 const FNSRC=l=>Object.entries(l.src).flatMap(([id,a])=>a.map(i=>REF_FULL[id][i])),inFn=new Set(LESSONS.filter(l=>l.fn).flatMap(l=>Object.entries(l.src).flatMap(([id,a])=>a.map(i=>id+i))));
@@ -93,7 +101,7 @@ const tryCode=([n,a])=>{const set=a.filter(r=>r[0]==='!').map(r=>r[1]).join('\n'
 const tryOf=(l,i,g)=>(FN_TRY[l.id]||{})[i]||tryCode(g);
 window.courseTry=()=>LESSONS.filter(l=>l.fn).flatMap(l=>FNSRC(l).map((g,i)=>[l.id+'-'+i,tryOf(l,i,g)]));
 const refC=id=>refAll(id).reduce((s,g)=>s+refN(g[1]),0);
-const rgrp=([n,a],i)=>`<details class="vmod"${i?'':' open'}><summary><h3>${esc(n)}</h3><small>${refN(a)}</small></summary>${a.map(item).join('')}</details>`;
+const rgrp=([n,a],i)=>`<details class="vmod"${i?'':' open'}><summary><h3>${esc(n)}</h3><small>${refN(a)}</small></summary>${rowsOf(a)}</details>`;
 const refs=id=>refAll(id).map(rgrp).join('');
 const fnLinks=id=>{const a=fnOf(id);return a.length?`<div class="simple"><b>Уроки по функциям этой темы</b>${a.map(l=>`<a href="#lesson-${l.id}">${l.t}</a>`).join('<br>')}</div>`:''};
 
@@ -133,7 +141,7 @@ function fnLesson(n){
  const l=LESSONS[n],next=LESSONS[n+1],prev=LESSONS[n-1],G=FNSRC(l),cnt=G.reduce((s,g)=>s+refN(g[1]),0),par=LESSONS.find(x=>x.id===l.les);S.last=l.id;save();
  $('lh').innerHTML=`<p style="font-size:16px">Урок ${n+1} из ${LESSONS.length} · ${LEVELS[MODULES[l.m].level-1][0]} · ${MODULES[l.m].name}</p><h1>${l.t}</h1><p>${l.goal}</p><div class="tabs" id="ltabs" role="group" aria-label="Части урока"></div>`;
  $('lb').innerHTML=`<div class="text" data-t="0"><div class="simple"><b>Простыми словами</b>${l.s}</div><h2>Что нужно чаще всего</h2><ul>${l.pick.map(x=>`<li>${x}</li>`).join('')}</ul><h2>Типичные ошибки</h2><ul>${l.err.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h2>План урока</h2><p>Частей: ${G.length}, функций и приёмов: ${cnt}. Проходите по одной части за раз.</p><ol>${G.map(g=>`<li>${esc(g[0])}</li>`).join('')}</ol><p>Сначала полезно пройти урок <a href="#lesson-${par.id}">«${par.t}»</a>.</p></div>`;
- $('practice').innerHTML=`<div class="wide refs" data-t="1"><h2>Функции по шагам</h2><p>Прочитайте пояснение, посмотрите на код и его результат. Потом измените числа в редакторе внизу части и запустите. <small id="pyst" role="status"></small></p><label class="f" style="max-width:420px">Найти в этом уроке<input id="lrs" type="search" autocomplete="off"></label><p id="lrn" role="status" hidden></p><div id="lrf"></div><div id="fst">${G.map((g,i)=>`<details class="vmod" data-i="${i}"${i?'':' open'}><summary><h3>${i+1}. ${esc(g[0])}</h3><small>${refN(g[1])}</small></summary>${g[1].map(item).join('')}<div class="ftry"></div>${i<G.length-1?`<div class="row fnx"><button data-nx="${i+1}">Дальше: ${esc(G[i+1][0])}</button></div>`:''}</details>`).join('')}</div></div>
+ $('practice').innerHTML=`<div class="wide refs" data-t="1"><h2>Функции по шагам</h2><p>У каждой функции есть пример, результат и разбор: как работает, где пригодится, чего остерегаться и что значит каждый параметр. Прочитайте и потом измените числа в редакторе внизу части и запустите. <small id="pyst" role="status"></small></p><label class="f" style="max-width:420px">Найти в этом уроке<input id="lrs" type="search" autocomplete="off"></label><p id="lrn" role="status" hidden></p><div id="lrf"></div><div id="fst">${G.map((g,i)=>`<details class="vmod" data-i="${i}"${i?'':' open'}><summary><h3>${i+1}. ${esc(g[0])}</h3><small>${refN(g[1])}</small></summary>${rowsOf(g[1])}<div class="ftry"></div>${i<G.length-1?`<div class="row fnx"><button data-nx="${i+1}">Дальше: ${esc(G[i+1][0])}</button></div>`:''}</details>`).join('')}</div></div>
 <div class="wide" data-t="2"><h2>Задание</h2><p>${l.task.q}</p>${editor('task',S.code[l.id+'-task']||l.task.start,'Проверить')}<details><summary style="cursor:pointer;min-height:44px;padding:10px 0">Показать решение</summary><pre>${esc(l.task.sol)}</pre></details></div>
 <div class="wide" data-t="3"><h2>Вопросы</h2>${quizHtml(l,n)}</div>
 <div class="wide" id="lnav"><div class="nav2 tb1"></div><div class="nav2 tb2"><a class="btn" href="#lesson-${prev.id}">Назад: ${prev.t}</a><button class="main" id="fin">${next?'Завершить урок и дальше':'Завершить курс'}</button></div></div>`;
@@ -142,7 +150,7 @@ function fnLesson(n){
  const D=[...$('fst').children],fill=d=>{const b=d.querySelector('.ftry'),i=d.dataset.i,c=tryOf(l,i,G[i]);if(!d.open||b.firstChild)return;if(!c){if(NOPY.test(JSON.stringify(G[i])))b.innerHTML='<p class="flab">Этой библиотеки нет в браузере. Скопируйте код в Google Colab и запустите там.</p>';return}b.innerHTML='<h4>Попробуйте сами</h4>'+editor('fn'+i,S.code[l.id+'-'+i]||c,'Запустить');wire('fn'+i,l.id+'-'+i,c,'','Запустить')};
  D.forEach(d=>{fill(d);d.addEventListener('toggle',()=>fill(d))});
  $('fst').onclick=e=>{const b=e.target.closest('[data-nx]');if(!b)return;const d=D[b.dataset.nx];b.closest('details').open=false;d.open=true;d.scrollIntoView({behavior:'instant',block:'start'});d.querySelector('summary').focus({preventScroll:true})};
- $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('fst').hidden=!!q;$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этом уроке такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=h.map(x=>item(x[2])).join('')};
+ $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('fst').hidden=!!q;$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этом уроке такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=rowsOf(h.map(x=>x[2]))};
  need=[l.task.start,l.task.sol,G.map((g,i)=>tryOf(l,i,g)).find(Boolean)||''].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
  wire('task',l.id+'-task',l.task.start,l.task.check,'Проверить',k=>{if(k==='ok'){S.task[l.id]=1;save()}});
  quizWire(l,next);
@@ -160,7 +168,7 @@ ${expert(l.id,xp)}
 <div class="wide" id="lnav"><div class="nav2 tb1"></div><div class="nav2 tb2">${prev?`<a class="btn" href="#lesson-${prev.id}">Назад: ${prev.t}</a>`:'<a class="btn" href="#program">К программе</a>'}<button class="main" id="fin">${next?'Завершить урок и дальше':'Завершить курс'}</button></div></div>`;
  const dm=[...$('demos').children].filter(x=>(l.demo||[]).includes(x.id));
  tabs($('ltabs'),$('lnav'),['Теория','Разбор','Код','Справочник','Эксперт','Вопросы'],()=>document.querySelectorAll('#lb [data-t],#practice [data-t]'),i=>{$('lb').hidden=i>1;dm.forEach(x=>x.hidden=i>0);$('practice').classList.toggle('thin',i<2)});
- $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этой теме такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=q?h.map(x=>item(x[2])).join(''):refs(l.id)};
+ $('lrs').oninput=()=>{const q=$('lrs').value.trim(),h=q?hits(q,[l]):[];$('lrn').hidden=!q;$('lrn').textContent=h.length?`Найдено: ${h.length}`:'В этой теме такого нет. Попробуйте общий справочник в меню.';$('lrf').innerHTML=q?rowsOf(h.map(x=>x[2])):refs(l.id)};
  need=[l.ex.code,l.task.start,l.task.sol,xp.code].join('\n');setTimeout(()=>{if(S.last===l.id&&$('pyst'))prepare()},300);
  wire('ex',l.id+'-ex',l.ex.code,'','Запустить');
  wire('xp',l.id+'-xp',xp.code,'','Запустить');$('xp-run').addEventListener('click',()=>$('xp-res').hidden=true);
