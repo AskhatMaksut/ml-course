@@ -125,7 +125,7 @@ button.main,.btn.main{background:linear-gradient(#ff6355,#f0352a 48%,#dd2a1f);bo
 .hero .c.big{min-height:0}
 /* Падающий код позади всей страницы: на уроках бледнее и только по краям, чтобы не мешал читать */
 #bgvid{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;z-index:-2;opacity:.85;pointer-events:none;background:#000}
-nav,.mod,.lev,.simple,.win,.band,.card{background-color:rgba(12,14,18,.35)!important}
+nav,.mod,.lev,.simple,.win,.band,.card{background-color:rgba(12,14,18,.45)!important;backdrop-filter:blur(2px)}
 .night{background:rgba(12,14,18,.4)!important}
 .mint{background:rgba(16,48,63,.3)!important}
 #program,#chall{background:#08090bc7}.hero:not(#lab) .t,.hero:not(#lab) .k{background:linear-gradient(90deg,#08090b00,#08090b94 10% 80%,#08090b00);text-shadow:0 0 4px #08090b,0 0 8px #08090b,0 0 16px #08090b,0 0 24px #08090b}.hero .btn.main{text-shadow:none}
@@ -190,15 +190,12 @@ nav.ftoc{display:block;padding:0 0 12px;border:0;background:none;overflow:visibl
 @media(max-width:600px){.wf{grid-template-columns:minmax(0,1fr)}.sheet dl>div,.sheet .st>div{grid-template-columns:minmax(0,1fr)}.abc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.abc button{flex:none}}
 #allfnl ol{margin:0;padding:0 0 18px 28px;columns:2 320px;column-gap:48px}#allfnl li{padding:7px 0;break-inside:avoid}.ftry .row{margin-top:12px}.fnx{margin:18px 0 26px}
 </style></head><body>
-<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
+<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><button type="button" id="bg-toggle" style="background:transparent;border:1px solid #555;color:#ccc;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:13px">Фон: вкл</button><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
 <main>
 <div id="home">
 <section class="hero"><div class="t"><h1>Научитесь создавать машины, которые учатся</h1>
 <p>Курс машинного обучения от нуля до профи, простым языком: 130 подробных уроков от первой строчки на Python до запуска моделей в работу. Код запускается прямо здесь, устанавливать ничего не нужно.</p></div>
-<div class="c big"><div class="skull"><div class="pic"><svg viewBox="0 8 1350 892" role="img" aria-label="Терминатор с горящими красными глазами"><defs><radialGradient id="glow"><stop stop-color="#ff5a3a" stop-opacity=".75"/><stop offset=".3" stop-color="#ff2a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/></radialGradient></defs>
-<image href="img/hero.jpg" width="1350" height="900"/><g class="eye"><circle cx="543" cy="308" r="80" fill="url(#glow)"/><circle cx="780" cy="312" r="80" fill="url(#glow)"/></g></svg><canvas id="glitch" width="1350" height="892" aria-hidden="true" hidden></canvas></div>
-<svg class="tags" viewBox="265 8 820 892" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Подписи ведут к урокам"><g fill="none" stroke="#ff6a5e" stroke-width="2.5"><circle cx="780" cy="312" r="62" stroke-dasharray="64 33.4"/><path d="M780 238V260M780 364V386M706 312H728M832 312H854M826 270L952 142H1066M500 130L430 118H285M600 590L440 798H285"/></g>
-<a href="#lesson-cnn"><text x="1066" y="98" text-anchor="end"><tspan>Зрение</tspan><tspan x="1066" dy="30">свёртки</tspan></text></a><a href="#lesson-neural"><text x="285" y="74"><tspan>Мышление</tspan><tspan x="285" dy="30">нейросети</tspan></text></a><a href="#lesson-attention"><text x="285" y="784"><tspan>Речь</tspan><tspan x="285" dy="46">трансформеры</tspan></text></a></svg></div></div>
+
 <div class="k"><div class="row"><a class="btn main" id="go" href="#lesson-intro">Начать первый урок</a><a class="btn" href="#all">Полные уроки</a><a class="btn" href="#pro">Для профи</a><a class="btn" href="#program">Программа</a></div>
 <div class="trio"><div><span class="num" id="nd">0 из 130</span><small>уроков пройдено</small></div><div><span class="num" id="nt">0 из 130</span><small>заданий решено</small></div><div><span class="num" id="nq">0 из 390</span><small>верных ответов</small></div></div>
 <p><b>Что нужно знать:</b> только школьную арифметику и простые уравнения. Остальное объясняется с нуля.</p>
@@ -375,4 +372,19 @@ const mo=new MutationObserver(redraw);mo.observe(document.documentElement,{attri
 </video>
 <script src="glitch.js?v=20261229"></script><script src="sound.js?v=20261229"></script><script src="cheats.js?v=20261229"></script><script src="wiki.js?v=20261229"></script><script src="book.js?v=20261229"></script><script src="course.js?v=20261229"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>
+(function(){
+  const btn = document.getElementById('bg-toggle');
+  const vid = document.getElementById('bgvid');
+  if(!btn || !vid) return;
+  let on = true;
+  btn.addEventListener('click', () => {
+    on = !on;
+    vid.style.display = on ? 'block' : 'none';
+    btn.textContent = on ? 'Фон: вкл' : 'Фон: выкл';
+    document.body.style.background = on ? '' : '#0c0e12';
+  });
+})();
+</script>
 </body></html>
