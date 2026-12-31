@@ -1,6 +1,6 @@
 // Глитч на фото: короткие сбои со сдвигом полос и расхождением цветов
 (()=>{
-const cv=document.getElementById('glitch'),g=cv.getContext('2d'),W=cv.width,H=cv.height,img=new Image;
+const cv=document.getElementById('glitch');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height,img=new Image;
 const calm=matchMedia('(prefers-reduced-motion: reduce)'),R=(a,b)=>a+Math.random()*(b-a);
 let red,cyan,seen=true,timer=0;
 // Копия кадра, в которой остался только один цвет. Фото целиком по ширине: лишнее на узком экране обрезает рамка
