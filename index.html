@@ -125,9 +125,9 @@ button.main,.btn.main{background:linear-gradient(#ff6355,#f0352a 48%,#dd2a1f);bo
 .hero .c.big{min-height:0}
 /* Падающий код позади всей страницы: на уроках бледнее и только по краям, чтобы не мешал читать */
 #bgvid{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;z-index:-2;opacity:1;pointer-events:none;background:#000}
-nav,.mod,.lev,.simple,.win,.band,.card{background-color:rgba(12,14,18,.25)!important}
-.night{background:rgba(12,14,18,.2)!important}
-.mint{background:rgba(16,48,63,.15)!important}
+nav,.mod,.lev,.simple,.win,.band,.card{background-color:rgba(12,14,18,.4)!important}
+.night{background:rgba(12,14,18,.35)!important}
+.mint{background:rgba(16,48,63,.3)!important}
 #program,#chall{background:#08090bc7}.hero:not(#lab) .t,.hero:not(#lab) .k{background:linear-gradient(90deg,#08090b00,#08090b94 10% 80%,#08090b00);text-shadow:0 0 4px #08090b,0 0 8px #08090b,0 0 16px #08090b,0 0 24px #08090b}.hero .btn.main{text-shadow:none}
 /* Первый экран на всю ширину окна: фото выходит за рамку подписей влево и вправо */
 @media(min-width:861px){
@@ -202,7 +202,7 @@ nav a:hover{opacity:.8}
   #bg-toggle{margin:8px 0!important;width:100%;text-align:center}
 }
 </style></head><body>
-<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа по порядку</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><button type="button" id="bg-toggle" style="background:transparent;border:none;color:inherit;padding:12px 0;cursor:pointer;font-size:15px;font-family:inherit;text-decoration:none">Фон: вкл</button><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
+<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа по порядку</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><button type="button" id="bg-toggle" style="background:transparent;border:none;color:inherit;padding:12px 8px;cursor:pointer;font-size:15px;font-family:inherit;text-decoration:none;border-bottom:2px solid transparent">Фон: вкл</button><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
 <main>
 <div id="home">
 <section class="hero"><div class="t"><h1>Научитесь создавать машины, которые учатся</h1>
