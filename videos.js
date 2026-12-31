@@ -82,8 +82,8 @@ document.addEventListener('click',e=>{
  v.play().catch(()=>{});c.scrollIntoView({block:'nearest'});v.focus({preventScroll:true});
 });
 window.lessonVideos=id=>VIDEOS[id]?`<h2>Видеоурок</h2><div class="vids one">${card(id,1)}</div><details class="vtext"><summary>Текст видео</summary>${VIDEOS[id][1].map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:'';
-const list=()=>{const q=$('vs').value.trim().toLowerCase(),nw=$('vnew').checked;let n=0,open1=0;
- const h=MODULES.map((m,k)=>{const b=LESSONS.filter(l=>l.m===k&&VIDEOS[l.id]&&(!nw||!seen[l.id])&&(l.t+' '+m.name+' '+VIDEOS[l.id][1].join(' ')).toLowerCase().includes(q));n+=b.length;return b.length?`<details class="vmod"${q||nw||open1++===0?' open':''}><summary><h3>${m.name}</h3><small>${b.length} видео</small></summary><div class="vids">${b.map(l=>card(l.id)).join('')}</div></details>`:''}).join('');
+const list=()=>{const q=$('vs').value.trim().toLowerCase(),nw=$('vnew').checked;let n=0;
+ const h=MODULES.map((m,k)=>{const b=LESSONS.filter(l=>l.m===k&&VIDEOS[l.id]&&(!nw||!seen[l.id])&&(l.t+' '+m.name+' '+VIDEOS[l.id][1].join(' ')).toLowerCase().includes(q));n+=b.length;return b.length?`<details class="vmod"${q||nw?' open':''}><summary><h3>${m.name}</h3><small>${b.length} видео</small></summary><div class="vids">${b.map(l=>card(l.id)).join('')}</div></details>`:''}).join('');
  $('vl').innerHTML=`<p role="status">Видео: ${n}</p>`+(h||'<p>Ничего не нашлось. Попробуйте другое слово или снимите галочку.</p>')};
 for(const i of['vs','vnew'])$(i).oninput=()=>{close();list()};
 addEventListener('course:view',()=>{close();const on=location.hash==='#video';$('videos').hidden=!on;if(on)list();else $('vl').innerHTML=''});
