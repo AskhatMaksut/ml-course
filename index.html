@@ -189,8 +189,20 @@ nav.ftoc{display:block;padding:0 0 12px;border:0;background:none;overflow:visibl
 .pdfs:empty{display:none}.wf{display:grid;grid-template-columns:minmax(0,420px) minmax(0,280px);gap:16px 24px}.abc{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 14px}.abc button{min-width:44px;min-height:44px;padding:0 8px;background:#08090bcc}.abc button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.wl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px 40px}.wl li{margin:0}.wl a{display:block;padding:6px 0 2px;overflow-wrap:anywhere}.wl b{font:400 19px "Russo One",sans-serif}.wl i{color:var(--mute);font-size:15px}.wl p{margin:0}.wd{font-size:1.15em}
 @media(max-width:600px){.wf{grid-template-columns:minmax(0,1fr)}.sheet dl>div,.sheet .st>div{grid-template-columns:minmax(0,1fr)}.abc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.abc button{flex:none}}
 #allfnl ol{margin:0;padding:0 0 18px 28px;columns:2 320px;column-gap:48px}#allfnl li{padding:7px 0;break-inside:avoid}.ftry .row{margin-top:12px}.fnx{margin:18px 0 26px}
+
+/* Удобная навигация и порядок */
+#program .mod{margin-bottom:8px}
+#program .mod h3{font-size:1.1em;margin:0 0 6px}
+#program .mod ol{margin:0;padding-left:20px}
+#program .mod li{margin:4px 0}
+nav a{transition:opacity .15s}
+nav a:hover{opacity:.8}
+@media(max-width:700px){
+  nav.open{background:rgba(12,14,18,.95)!important}
+  #bg-toggle{margin:8px 0!important;width:100%;text-align:center}
+}
 </style></head><body>
-<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><button type="button" id="bg-toggle" style="background:transparent;border:1px solid #555;color:#ccc;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:13px">Фон: вкл</button><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
+<nav aria-label="Разделы"><a href="#home">Курс ML</a><button type="button" id="menub" aria-expanded="false">Меню</button><a href="#all">Полные уроки</a><a href="#pro">Для профи</a><a href="#program">Программа</a><a href="#video">Видео</a><a href="#challenges">Челленджи</a><a href="#ref">Справочник</a><a href="#cheats">Шпаргалки</a><a href="#wiki">Энциклопедия</a><button type="button" id="bg-toggle" style="background:rgba(255,255,255,.08);border:1px solid #666;color:#eee;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:14px;margin:0 8px">Фон: вкл</button><select id="snd" aria-label="Звук сайта"><option value="off">Без звука</option><option value="sig">Сигналы</option><option value="all">С музыкой</option></select><a id="cont" href="#lesson-intro">Начать</a></nav>
 <main>
 <div id="home">
 <section class="hero"><div class="t"><h1>Научитесь создавать машины, которые учатся</h1>
