@@ -124,10 +124,10 @@ button.main,.btn.main{background:linear-gradient(#ff6355,#f0352a 48%,#dd2a1f);bo
 .eye{animation:eye 3.2s ease-in-out infinite}@keyframes eye{50%{opacity:.45}}
 .hero .c.big{min-height:0}
 /* Падающий код позади всей страницы: на уроках бледнее и только по краям, чтобы не мешал читать */
-#bgvid{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;z-index:-2;opacity:.85;pointer-events:none;background:#000}
-nav,.mod,.lev,.simple,.win,.band,.card{background-color:rgba(12,14,18,.45)!important;backdrop-filter:blur(2px)}
-.night{background:rgba(12,14,18,.4)!important}
-.mint{background:rgba(16,48,63,.3)!important}
+#bgvid{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;object-position:center;z-index:-2;opacity:1;pointer-events:none;background:#000}
+nav,.mod,.lev,.simple,.win,.band,.card{background-color:rgba(12,14,18,.25)!important}
+.night{background:rgba(12,14,18,.2)!important}
+.mint{background:rgba(16,48,63,.15)!important}
 #program,#chall{background:#08090bc7}.hero:not(#lab) .t,.hero:not(#lab) .k{background:linear-gradient(90deg,#08090b00,#08090b94 10% 80%,#08090b00);text-shadow:0 0 4px #08090b,0 0 8px #08090b,0 0 16px #08090b,0 0 24px #08090b}.hero .btn.main{text-shadow:none}
 /* Первый экран на всю ширину окна: фото выходит за рамку подписей влево и вправо */
 @media(min-width:861px){
@@ -199,7 +199,7 @@ nav.ftoc{display:block;padding:0 0 12px;border:0;background:none;overflow:visibl
 <div class="k"><div class="row"><a class="btn main" id="go" href="#lesson-intro">Начать первый урок</a><a class="btn" href="#all">Полные уроки</a><a class="btn" href="#pro">Для профи</a><a class="btn" href="#program">Программа</a></div>
 <div class="trio"><div><span class="num" id="nd">0 из 130</span><small>уроков пройдено</small></div><div><span class="num" id="nt">0 из 130</span><small>заданий решено</small></div><div><span class="num" id="nq">0 из 390</span><small>верных ответов</small></div></div>
 <p><b>Что нужно знать:</b> только школьную арифметику и простые уравнения. Остальное объясняется с нуля.</p>
-<p><small>Подписи на картинке ведут к урокам о том, как машина видит, думает и говорит.</small></p></div></section>
+</div></section>
 <section class="band" id="start"><div class="head"><h2>С чего начать именно вам</h2></div><div class="start2"><a href="#lesson-py-basics"><h3>Я с нуля</h3><p>130 коротких уроков по порядку: сначала Python и таблицы, потом математика и модели.</p></a><a href="#full"><h3>Знаю Python</h3><p>Один большой урок: весь путь от данных до готовой программы на понятном примере.</p></a><a href="#pro"><h3>Уже работаю с моделями</h3><p>16 сложных тем: бустинг и автоградиент с нуля, конформные интервалы, причинность, KV-кэш, А/Б-тесты, антифрод.</p></a><a href="#kx"><h3>Хочу уровень эксперта</h3><p>14 тем за пределами обычных курсов: диффузия, EM, гауссовские процессы, графы, PPO, DPO, ускорение и обучение больших моделей. А в каждом основном уроке есть вкладка «Эксперт».</p></a></div></section>
 <section class="band" id="allfn"><div class="head"><h2>Уроки по функциям</h2><p>66 отдельных уроков, где каждая функция разобрана по шагам: пояснение, код с настоящим результатом, редактор, задание и вопросы. Они стоят в программе сразу после урока своей темы.</p></div><div id="allfnl" class="refs"></div></section>
 <section class="band" id="program"><div class="head"><h2>Программа курса</h2><p>Проходите по порядку: каждый урок опирается на предыдущие. Если Python или математику уже знаете, смело начинайте с нужного раздела. Прогресс сохраняется в этом браузере.</p></div><div id="mods"></div></section>
